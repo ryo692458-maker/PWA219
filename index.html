@@ -1,0 +1,2116 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f1f5f9">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>競輪AI KAI-X (Tactical Kelly)</title>
+<style>
+/* KAI-X Ultimate Design System */
+:root{--bg:#f8fafc;--card:#ffffff;--text:#1e293b;--muted:#64748b;--prim:#2563eb;--prim-dark:#1d4ed8;--navy:#1e293b;--navy-hover:#0f172a;--pink:#fce7f3;--pink-text:#be185d;--orange-bg:#ffedd5;--orange-text:#c2410c;--yellow-bg:#fef3c7;--yellow-text:#b45309;--green-bg:#f0fdf4;--green-text:#15803d;--purple-bg:#f3e8ff;--purple-text:#7e22ce;--err:#ef4444;--line:#e2e8f0;--danger-grad:linear-gradient(90deg, #4ade80 0%, #facc15 50%, #ef4444 100%)}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font-size:14px;padding-bottom:80px;-webkit-font-smoothing:antialiased}
+.container{max-width:640px;margin:0 auto;padding:12px}
+h1{font-size:1.1rem;margin:0 0 16px;color:#0f172a;font-weight:800;display:flex;align-items:center}
+.badge-ver{background:#7e22ce;color:#fff;padding:2px 6px;border-radius:4px;font-size:0.7rem;margin-left:8px;box-shadow:0 2px 4px rgba(126,34,206,0.2)}
+.card{background:var(--card);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,0.05);border:1px solid var(--line)}
+.card h2{font-size:0.9rem;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;color:#334155;font-weight:700}
+.card h3{font-size:0.95rem;margin:0 0 12px;color:#1e293b;font-weight:700}
+.meta-row{display:flex;align-items:baseline;margin-bottom:6px;font-size:13px}
+.meta-label{width:80px;color:var(--text);font-weight:700;flex-shrink:0}
+.meta-val{flex-grow:1;color:#334155}
+.tag-orange{background:var(--orange-bg);color:var(--orange-text);font-weight:700;padding:2px 8px;border-radius:4px;flex-grow:0;width:fit-content}
+.tag-type{background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:4px;font-weight:700;font-size:11px}
+.status-badge{display:inline-block;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:700;background:#e2e8f0;color:#64748b;margin-bottom:12px}
+.status-badge.ok{background:#dbeafe;color:#1d4ed8}
+.data-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:11px;table-layout:fixed}
+.data-table th{background:#f1f5f9;color:#64748b;font-weight:600;padding:6px 2px;text-align:center;border:1px solid var(--line)}
+.data-table td{padding:4px 2px;border:1px solid var(--line);text-align:center;color:#334155;white-space:nowrap;overflow:hidden;vertical-align:middle}
+.val-idx{color:#d97706;font-weight:800}
+.stat-sub{font-size:9px;color:#64748b;line-height:1;margin-top:2px}
+.stat-kimari{font-size:9px;color:#0f172a;margin-top:2px;opacity:0.8;letter-spacing:-0.5px}
+.learn-sec{margin-top:20px;border-top:2px solid var(--line);padding-top:16px}
+.learn-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.learn-title{font-weight:800;font-size:0.95rem;color:#1e293b}
+.data-count{background:#e0f2fe;color:#0284c7;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700}
+.ai-status-box{background:var(--purple-bg);border:1px solid #d8b4fe;border-radius:6px;padding:10px;margin-bottom:12px;font-size:11px;color:var(--purple-text)}
+.ai-stat-row{display:flex;justify-content:space-between;margin-bottom:4px}
+.ai-stat-val{font-weight:800}
+.save-info-box{background:var(--green-bg);border:1px solid #bbf7d0;border-radius:6px;padding:10px;margin-bottom:12px}
+.save-row{display:flex;margin-bottom:4px;font-size:12px}
+.save-label{width:80px;color:var(--green-text);font-weight:700}
+.save-val{color:#1e293b;font-weight:500}
+.btn-row{display:flex;gap:8px;margin-bottom:12px;align-items:center}
+.btn-navy{background:var(--navy);color:#fff;border:none;border-radius:6px;padding:8px 12px;font-weight:700;font-size:12px;cursor:pointer;flex:1}
+.btn-outline{background:#fff;border:1px solid #cbd5e1;color:#475569;border-radius:6px;padding:8px 12px;font-weight:700;font-size:12px;cursor:pointer}
+.btn-pink{background:var(--pink);color:var(--pink-text);border:none;border-radius:6px;padding:6px 12px;font-weight:700;font-size:11px;cursor:pointer}
+textarea{width:100%;min-height:44px;height:44px;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;resize:vertical;background:#f8fafc}
+
+textarea:focus{outline:none;border-color:var(--prim);background:#fff}
+button.pred-btn{flex:1;padding:12px;border:none;border-radius:6px;font-weight:700;cursor:pointer;font-size:13px;opacity:0.6;transform:scale(0.98);transition:all 0.2s ease}
+button.pred-btn.active-mode{opacity:1;transform:scale(1.02);box-shadow:0 4px 6px rgba(0,0,0,0.15);filter:brightness(1.1)}
+button.primary{background:var(--prim);color:#fff}
+button.acc{background:#f59e0b;color:#fff}
+button.manshu{background:#be123c;color:#fff;width:100%;margin-bottom:12px;padding:10px;border:none;border-radius:6px;font-weight:800;cursor:pointer}
+button.small{padding:2px 8px;font-size:11px;height:24px;border:1px solid #cbd5e1;background:#fff;border-radius:4px;cursor:pointer}
+button:disabled{opacity:0.3;cursor:not-allowed;transform:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mono{font-family:monospace}
+input[type="number"]{width:50px;border:1px solid var(--line);border-radius:4px;padding:4px;text-align:center}
+.prediction-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.prediction-table th{background:#f1f5f9;padding:6px;text-align:center;border-bottom:1px solid var(--line);font-size:11px}
+.prediction-table td{padding:0 4px;border-bottom:1px solid var(--line);text-align:center;height:36px;vertical-align:middle}
+.win-row { background: #ffffff; }
+.row-hl-blue { background: #e0f2fe !important; }
+.match-win { color: #dc2626 !important; font-weight: 900 !important; font-size:1.05em; }
+
+.tag-est{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;background:#fef08a;color:#854d0e;border:1px solid #eab308;font-weight:800;margin-left:4px}
+.judge-badge{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 8px;border-radius:4px;font-size:10px;font-weight:700;background:#e2e8f0;color:#64748b;min-width:36px}
+.judge-badge.fire{background:#fee2e2;color:#dc2626;border:1px solid #fecaca}
+.judge-badge.ok{background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe}
+.meter-container {position:relative;height:24px;background:#e2e8f0;border-radius:12px;margin:10px 0;overflow:hidden;}
+.meter-bar {height:100%;background:var(--danger-grad);width:0%;transition:width 1s cubic-bezier(0.4, 0, 0.2, 1);}
+.meter-label {position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.5);}
+.manshu-result-box {background:#fff1f2;border:1px solid #fda4af;padding:10px;border-radius:8px;margin-top:10px;display:none;}
+#toast{visibility:hidden;min-width:250px;background-color:#333;color:#fff;text-align:center;border-radius:8px;padding:12px;position:fixed;z-index:9999;left:50%;bottom:30px;transform:translateX(-50%);font-size:13px;font-weight:600;opacity:0;transition:opacity 0.5s,bottom 0.5s}
+#toast.show{visibility:visible;opacity:1;bottom:50px}
+.btn-toggle { padding:4px 12px; border:none; border-radius:4px; font-weight:700; font-size:11px; cursor:pointer; transition:all 0.2s; margin: 0 8px; }
+.btn-toggle.off { background:#e2e8f0; color:#64748b; }
+.btn-toggle.on { background:#facc15; color:#854d0e; box-shadow:0 0 8px rgba(250, 204, 21, 0.5); }
+.btn-toggle:disabled { opacity:0.3; cursor:not-allowed; }
+.col-hl-yellow { background-color: #fef08a !important; color: #854d0e !important; font-weight: 900; }
+
+/* ★青色ハイライト信頼度用CSS */
+.trust-box { margin-bottom:12px; padding:12px; border-radius:8px; font-size:12px; line-height:1.5; border:1px solid var(--line); display:none; animation: fadeIn 0.5s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+.trust-box.rank-s { background:#fff1f2; border-color:#fda4af; color:#9f1239; box-shadow: 0 4px 12px rgba(225, 29, 72, 0.1); }
+.trust-box.rank-a { background:#fff7ed; border-color:#fdba74; color:#9a3412; }
+.trust-box.rank-b { background:#f0fdf4; border-color:#86efac; color:#166534; }
+.trust-box.rank-c { background:#f8fafc; border-color:#cbd5e1; color:#475569; }
+.trust-title { font-weight:900; font-size:14px; margin-bottom:6px; display:flex; align-items:center; gap:6px; border-bottom: 1px solid currentColor; padding-bottom: 4px; opacity: 0.9;}
+.trust-detail { font-size:11px; margin-top:6px; }
+.trust-detail ul { margin: 4px 0 0; padding-left: 20px; }
+.trust-detail li { margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>競輪AI KAI-X <span class="badge-ver">Ver.10.7 Tactical Kelly</span></h1>
+
+  <div class="card">
+    <h2>① netkeirin (AI指数/結果) <button id="parse1" class="small">クリア</button></h2>
+    <textarea id="sec1" placeholder="ここに①(netkeirin または AI指数)をペースト"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>② 楽天Ｋドリームス (並び/詳細) <button id="parse2" class="small">クリア</button></h2>
+    <textarea id="sec2" placeholder="ここに②(楽天Kドリ)をペースト"></textarea>
+  </div>
+  
+  <div class="card">
+    <h2>③ KEIRIN.jp (三連単オッズ) <button id="parse3" class="small">クリア</button></h2>
+    <textarea id="sec3" placeholder="ここに③(KEIRIN.jp 三連単オッズ)をペースト"></textarea>
+  </div>
+  <div class="card">
+    <h3>④ 統合データ解析</h3>
+
+    <div id="statusBadge" class="status-badge">データ待ち</div>
+    <div id="errMsg" style="color:var(--err);font-size:11px;display:none;font-weight:bold;margin-bottom:8px;"></div>
+
+    <div id="previewArea">
+      <div class="meta-row"><div class="meta-label">日付/場所</div><div class="meta-val tag-orange" id="dispDateVenue">—</div></div>
+      <div class="meta-row"><div class="meta-label">バンク</div><div class="meta-val tag-orange" id="dispBank">—</div></div>
+      <div class="meta-row"><div class="meta-label">戦型</div><div class="meta-val"><span id="dispType" class="tag-type">—</span></div></div>
+      <div class="meta-row"><div class="meta-label">並び</div><div class="meta-val mono" id="dispLine">—</div></div>
+      <div class="meta-row"><div class="meta-label">着順</div><div class="meta-val" id="dispResult" style="font-weight:bold;letter-spacing:1px">—</div></div>
+      <div class="meta-row"><div class="meta-label">オッズ例</div><div class="meta-val" id="dispOdds" style="font-size:11px;color:#64748b">—</div></div>
+
+      <table class="data-table" id="pTable">
+        <colgroup>
+          <col style="width: 6%">   <col style="width: 32%">  <col style="width: 9%">   <col style="width: 11%">  <col style="width: 10%">  <col style="width: 8%">   <col style="width: 10%">  <col style="width: 14%">  </colgroup>
+        <thead><tr><th>車</th><th>選手(決まり手)</th><th>指数</th><th>勝率</th><th>S(回)</th><th>H</th><th>B(回)</th><th>T</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="learn-sec">
+        <div class="learn-header">
+          <div class="learn-title">AI学習システム (同一開催地マッチング)</div>
+          <div class="data-count">学習データ数:<span id="learnCount">0</span></div>
+        </div>
+        
+        <div id="saveInfoBox" class="save-info-box">
+          <div class="save-row"><div class="save-label">保存日時</div><div class="save-val" id="lsTime">—</div></div>
+          <div class="save-row"><div class="save-label">日付/場所</div><div class="save-val" id="lsVenue">—</div></div>
+        </div>
+        <div class="btn-row">
+          <button id="btnSave" class="btn-navy" disabled>このレースを学習保存</button>
+          <button id="btnExport" class="btn-outline">データ出力</button>
+        </div>
+        <div class="row" style="margin-bottom:8px;background:#f0fdf4;padding:8px;border-radius:6px;border:1px dashed #86efac;">
+          <label style="font-size:11px;font-weight:700;color:#166534;">JSON読込(学習):</label>
+          <input type="file" id="fileImp" accept=".json" style="font-size:11px;">
+        </div>
+        <div class="row">
+           <select id="selDel" style="font-size:12px;padding:4px;border:1px solid #ccc;border-radius:4px;max-width:140px;"></select>
+           <button id="btnDelOne" class="btn-pink">削除</button>
+           <button id="btnDelAll" class="btn-pink">全削除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">④ Tactical Command (三連複カード診断)</h3>
+        <span style="font-size:10px; background:#e0f2fe; color:#0284c7; padding:2px 6px; border-radius:4px; font-weight:bold;">三連複特化型</span>
+    </div>
+    <p style="font-size:11px; color:var(--muted); margin:8px 0 12px;">14条件のクロス分析に基づき、過去の類似レースから「回収率重視カード(三連複上位10点)」と「的中率重視カード(三連複1位)」の実際の的中率を算出し、最適アクションを自動警告します。</p>
+    
+    <button id="btnTactical" class="manshu" style="background:#2563eb; box-shadow:0 4px 12px rgba(37, 99, 235, 0.3);">信頼度を再診断する</button>
+    
+    <div id="tacticalResult" style="display:none; margin-top:12px; animation: fadeIn 0.5s ease;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:12px;">
+            <div style="background:#fcf8e3; border:1px solid #fdecce; border-radius:8px; padding:10px; text-align:center;">
+                <div style="font-size:10px; font-weight:bold; color:#854d0e;">回収率カード 的中率</div>
+                <div style="font-size:20px; font-weight:900; color:#d97706;" id="tcKellyRate">0.0%</div>
+                <div style="font-size:9px; color:#d97706; opacity:0.8;" id="tcKellySub">(三連複 TOP10内)</div>
+            </div>
+            <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px; text-align:center;">
+                <div style="font-size:10px; font-weight:bold; color:#1e40af;">的中率カード 的中率</div>
+                <div style="font-size:20px; font-weight:900; color:#1d4ed8;" id="tcHitRate">0.0%</div>
+                <div style="font-size:9px; color:#1d4ed8; opacity:0.8;" id="tcHitSub">(三連複 1位指定)</div>
+            </div>
+        </div>
+
+        <div id="tcActionBox" style="text-align:center; padding:12px; border-radius:8px; margin-bottom:12px; border:2px solid transparent;">
+            <div style="font-size:11px; font-weight:bold; opacity:0.8; margin-bottom:2px;">推奨アクション</div>
+            <div style="font-size:18px; font-weight:900; letter-spacing:1px;" id="tcMainText">解析中...</div>
+            <div style="font-size:10px; margin-top:4px; font-weight:bold; line-height:1.4;" id="tcReasonText">--</div>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px;">
+            <div style="font-size:11px; font-weight:bold; color:#1e293b; margin-bottom:6px; display:flex; align-items:center; gap:4px;">
+                <span>📊</span> AI診断の根拠（絶対法則）
+            </div>
+            <ul id="tcReasonsList" style="margin:0; padding-left:18px; font-size:10.5px; color:#475569; line-height:1.5;"></ul>
+        </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>⑤ 鬼の予想生成 (マルチロジック解析)</h3>
+    <div class="row" style="margin-bottom:12px;justify-content:space-between;background:#f1f5f9;padding:8px;border-radius:6px">
+      <div class="row"><label class="chk-label" style="font-size:12px;font-weight:500;cursor:pointer">点数 <input type="number" id="numPicks" value="500"></label></div>
+      
+      <div class="row">
+        <button id="btnSimMode" class="btn-toggle off" disabled>バックテスト: OFF</button>
+      </div>
+
+      <div class="row">
+        <label class="chk-label" style="font-size:12px;font-weight:500;cursor:pointer"><input type="checkbox" id="ckDev" checked> 展開補正</label>
+        <label class="chk-label" style="font-size:12px;font-weight:500;cursor:pointer"><input type="checkbox" id="ckBank" checked> バンク特性</label>
+      </div>
+    </div>
+    <div class="row" style="gap:10px">
+      <button id="btnKelly" class="pred-btn primary" disabled><div>回収率重視 (Pro)</div><div style="font-size:10px;opacity:0.8;font-weight:400">期待値 > 1.0 を狙い撃つ</div></button>
+      <button id="btnHit" class="pred-btn acc" disabled><div>的中率重視</div><div style="font-size:10px;opacity:0.8;font-weight:400">堅実なライン決着狙い</div></button>
+    </div>
+    
+    <div id="trustBox" class="trust-box"></div>
+    
+    <div id="predOut"></div>
+  </div>
+</div>
+<div id="toast">処理が完了しました</div>
+
+<script>
+// --- Service Worker設定 ---
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+// --- 定数・辞書データ ---
+const VENUES = "函館|青森|いわき平|弥彦|前橋|取手|宇都宮|大宮|西武園|京王閣|立川|松戸|千葉|川崎|平塚|小田原|伊東|静岡|名古屋|岐阜|大垣|豊橋|富山|松阪|四日市|福井|奈良|向日町|和歌山|岸和田|玉野|広島|防府|高松|小松島|高知|松山|小倉|久留米|武雄|佐世保|別府|熊本".split('|');
+const BANK_DATA_DEF = {'函館':[51.3,400],'青森':[58.9,400],'いわき平':[62.7,400],'弥彦':[63.1,400],'前橋':[46.7,335],'取手':[54.8,400],'宇都宮':[63.3,500],'大宮':[66.7,500],'西武園':[47.6,400],'京王閣':[51.5,400],'立川':[58.0,400],'松戸':[38.2,333],'千葉':[0,250],'川崎':[58.0,400],'平塚':[54.2,400],'小田原':[36.1,333],'伊東':[46.6,333],'静岡':[56.4,400],'名古屋':[58.8,400],'岐阜':[59.3,400],'大垣':[56.0,400],'豊橋':[60.3,400],'富山':[43.0,333],'松阪':[61.9,400],'四日市':[62.4,400],'福井':[52.8,400],'奈良':[38.0,333],'向日町':[47.3,400],'和歌山':[59.9,400],'岸和田':[56.7,400],'玉野':[47.9,400],'広島':[57.9,400],'防府':[42.5,333],'高松':[54.4,400],'小松島':[55.5,400],'高知':[52.0,500],'松山':[58.6,400],'小倉':[56.9,400],'久留米':[50.7,400],'武雄':[64.4,400],'佐世保':[40.2,400],'別府':[59.9,400],'熊本':[69.5,500]};
+
+// --- ロジック全8パターンの定義 ---
+const LOGIC_PATTERNS = [
+  [true, true, true],   // 全てON
+  [true, true, false],  // 展開+バンク
+  [true, false, true],  // 展開+オッズ
+  [true, false, false], // 展開のみ
+  [false, true, true],  // バンク+オッズ
+  [false, true, false], // バンクのみ
+  [false, false, true], // オッズのみ
+  [false, false, false] // 全てOFF
+];
+
+// --- グローバル変数 ---
+let data1 = null, data2 = null, data3 = null, unified = null;
+let isSimMode = false; // バックテストモード判定フラグ
+
+// --- ユーティリティ ---
+function showToast(m) { const x=document.getElementById("toast");x.textContent=m;x.className="show";setTimeout(()=>{x.className=x.className.replace("show","")},3000); }
+function normDate(t) { let m=t.match(/(\d{4})[\/\-年](\d{1,2})[\/\-月](\d{1,2})/); if(m)return{y:m[1],m:m[2].padStart(2,'0'),d:m[3].padStart(2,'0'),str:`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`}; m=t.match(/(\d{1,2})[\/\-月](\d{1,2})日?/); if(m)return{y:null,m:m[1].padStart(2,'0'),d:m[2].padStart(2,'0'),str:`????-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`}; return null; }
+
+// --- 開催場判定 ---
+function getVenue(t) { 
+  const h = t.substring(0, 1000); 
+  for(let v of VENUES){ if(h.includes(v + '競輪')) return v; }
+  let firstMatch = null; let firstIdx = 99999;
+  for(let v of VENUES){
+    let re = new RegExp(`${v}.{0,20}\\d{1,2}R`);
+    let m = re.exec(h);
+    if(m && m.index < firstIdx) { firstIdx = m.index; firstMatch = v; }
+  }
+  if(firstMatch) return firstMatch;
+  let simpleMatch = null; let simpleIdx = 99999;
+  for(let v of VENUES){
+    let idx = h.indexOf(v);
+    if(idx !== -1 && idx < simpleIdx) { simpleIdx = idx; simpleMatch = v; }
+  }
+  return simpleMatch; 
+}
+
+// --- IndexedDB (学習データ) ---
+const DB_NAME = 'KeirinKaiX_DB'; 
+const DB_VERSION = 2; 
+const STORE = 'learn'; 
+let db;
+
+function initDB() {
+  const req = indexedDB.open(DB_NAME, DB_VERSION);
+  req.onupgradeneeded = e => { 
+    let db = e.target.result;
+    let store;
+    if(!db.objectStoreNames.contains(STORE)) {
+      store = db.createObjectStore(STORE, {keyPath:'id', autoIncrement:true});
+    } else {
+      store = e.target.transaction.objectStore(STORE);
+    }
+    if(!store.indexNames.contains('venue')) {
+      store.createIndex('venue', 'venue', { unique: false });
+    }
+  };
+  req.onsuccess = e => { db = e.target.result; updateLearnUI(); }; 
+  req.onerror = e => { console.error("DB Err:"+e.target.error); };
+}
+
+// --- レース特徴抽出 (戦型詳細・平均得点判定) ---
+function getRaceFeatures(race) {
+    const venue = race.venue;
+    const bankData = BANK_DATA_DEF[venue] || [50, 400]; 
+    
+    let lineCount = 0;
+    let tankiCount = 0;
+    let lineLengths = [];
+
+    if(race.lines) {
+        race.lines.forEach(l => { 
+            if(l.includes('-')) {
+                lineCount++;
+                lineLengths.push(l.split('-').length);
+            } else {
+                tankiCount++;
+            }
+        });
+    }
+    if(lineCount === 0 && tankiCount === 0) lineCount = 3; 
+
+    lineLengths.sort((a, b) => b - a);
+    const linePatternStr = `${lineLengths.join('-')}/単${tankiCount}`;
+
+    let totalScore = 0;
+    let count = 0;
+    if(race.rows) {
+        race.rows.forEach(r => { 
+            if(r.score > 0) { totalScore += r.score; count++; }
+        });
+    }
+    const avgScore = count > 0 ? (totalScore / count) : 80;
+
+    return { venue, bankLen: bankData[1], lineCount, tankiCount, lineLengths, linePatternStr, avgScore };
+}
+// --- 波乱度(S〜Cランク)判定エンジン (HitモードVer.10.2用) ---
+function getHaranScore(raceData) {
+    let score = 50; 
+    const { rows, lines, odds } = raceData;
+
+    let unknownCount = rows.filter(r => !r.score || r.score === 0).length;
+    if (unknownCount >= 3) score += 20;
+
+    let sortedRows = [...rows].sort((a,b) => b.win - a.win);
+    let top1 = sortedRows[0], top2 = sortedRows[1];
+    if (top1 && top1.win > 0.5 && top1.B > 0.5) score += 20; 
+    if (top1 && top2) {
+        let diff = top1.win - top2.win;
+        if (diff >= 0.4) score += 10;
+        if (top1.win < 0.45 && diff <= 0.2) score += 10;
+    }
+
+    let sortedOdds = [...odds].sort((a,b) => a.o - b.o);
+    let topOdd1 = sortedOdds[0], topOdd2 = sortedOdds[1];
+    if (topOdd1) {
+        if (topOdd1.o >= 4.5) score += 25;
+        else if (topOdd1.o >= 3.0) score += 10;
+        else if (topOdd1.o <= 2.0) score -= 20; 
+        if (topOdd2 && (topOdd2.o - topOdd1.o) <= 1.0) score += 10;
+    }
+
+    let lineCount = 0; let tankiCount = 0; let maxLineLen = 0;
+    if(lines) {
+        lines.forEach(l => {
+            let len = l.split('-').length;
+            if(len > 1) {
+                lineCount++;
+                if (len > maxLineLen) maxLineLen = len;
+            } else { tankiCount++; }
+        });
+    }
+    if (lineCount >= 4 && maxLineLen <= 2) score += 25; 
+    if (tankiCount >= 2) score += 15;
+    else if (tankiCount === 1) score += 5;
+    if (lineCount === 2) score -= 15; 
+
+    let hasGap = false;
+    if (sortedOdds.length >= 5) {
+        for(let i=0; i<4; i++) {
+            if (sortedOdds[i+1].o >= sortedOdds[i].o * 2.0) { hasGap = true; break; }
+        }
+    }
+    if (hasGap) score -= 15; else score += 10;
+
+    score = Math.max(0, Math.min(100, score));
+    let rank = 'C';
+    if (score >= 80) rank = 'S';
+    else if (score >= 50) rank = 'A';
+    else if (score >= 20) rank = 'B';
+    
+    return { score, rank, hasGap };
+}
+
+// --- バックテスト用: Target Bonus (足切り・引き上げ) 適用ロジック ---
+function applyTargetBonusAndSort(results, raceData, mode) {
+    if (!raceData.odds || raceData.odds.length === 0) {
+        if (mode === 'hit') results.sort((a,b) => b.prob - a.prob);
+        else results.sort((a,b) => b.ev - a.ev);
+        return results;
+    }
+
+    let totalInverseOdds = 0;
+    raceData.odds.forEach(o => { if (o.o > 0) totalInverseOdds += (1 / o.o); });
+    
+    let market = { t3:{}, f3:{}, t2:{}, f2:{}, w:{} };
+    raceData.odds.forEach(o => {
+        if (o.o > 0) {
+            let trueProb = (1 / o.o) / (totalInverseOdds > 0 ? totalInverseOdds : 1);
+            market.t3[o.c] = trueProb;
+        }
+    });
+
+    for(let comb in market.t3) {
+        let prob = market.t3[comb];
+        let p = comb.split('-').map(Number);
+        let f3 = [...p].sort((a,b)=>a-b).join('=');
+        let t2 = `${p[0]}-${p[1]}`;
+        let f2 = [p[0],p[1]].sort((a,b)=>a-b).join('=');
+
+        market.f3[f3] = (market.f3[f3] || 0) + prob;
+        market.t2[t2] = (market.t2[t2] || 0) + prob;
+        market.f2[f2] = (market.f2[f2] || 0) + prob;
+    }
+
+    let estLists = { f3:[], t2:[], f2:[] };
+    for(let comb in market.f3) { estLists.f3.push({ comb: comb, prob: market.f3[comb], o: 0.75 / market.f3[comb] }); }
+    for(let comb in market.t2) { estLists.t2.push({ comb: comb, prob: market.t2[comb], o: 0.75 / market.t2[comb] }); }
+    for(let comb in market.f2) { estLists.f2.push({ comb: comb, prob: market.f2[comb], o: 0.75 / market.f2[comb] }); }
+    
+    estLists.f3.sort((a,b) => a.o - b.o);
+    estLists.t2.sort((a,b) => a.o - b.o);
+    estLists.f2.sort((a,b) => a.o - b.o);
+
+    let sortedT3Odds = [...raceData.odds].filter(o => o.o > 0).sort((a,b) => a.o - b.o);
+    let top1Odds = sortedT3Odds.length > 0 ? sortedT3Odds[0].o : 0;
+    let isBonusActive = (top1Odds >= 4.1);
+
+    results.forEach(r => {
+        r.isTargetBonus = true; 
+        if (isBonusActive) {
+            let p = r.comb.split('-').map(Number);
+            let t2 = `${p[0]}-${p[1]}`;
+            let f2 = [p[0],p[1]].sort((a,b)=>a-b).join('=');
+            let f3 = [...p].sort((a,b)=>a-b).join('=');
+
+            let t2_rank = estLists.t2.findIndex(x => x.comb === t2) + 1;
+            let f2_rank = estLists.f2.findIndex(x => x.comb === f2) + 1;
+            let f3_rank = estLists.f3.findIndex(x => x.comb === f3) + 1;
+
+            let isTarget = true;
+            const feat = getRaceFeatures(raceData);
+            const isSClass = feat.avgScore >= 80;
+            const isChallenge = feat.avgScore < 80;
+
+            if (isSClass) {
+                if (top1Odds >= 4.1 && top1Odds < 12.6) {
+                    if (t2_rank < 1 || t2_rank > 29) isTarget = false; 
+                    if (f2_rank < 1 || f2_rank > 15) isTarget = false; 
+                    if (f3_rank < 1 || f3_rank > 30) isTarget = false; 
+                } else if (top1Odds >= 12.6) {
+                    if (t2_rank < 1 || t2_rank > 42) isTarget = false; 
+                    if (f2_rank < 1 || f2_rank > 21) isTarget = false; 
+                    if (f3_rank < 1 || f3_rank > 32) isTarget = false; 
+                } else { isTarget = false; }
+            } else if (isChallenge) {
+                if (top1Odds >= 4.4 && top1Odds < 11.4) {
+                    if (t2_rank < 2 || t2_rank > 28) isTarget = false; 
+                    if (f2_rank < 1 || f2_rank > 15) isTarget = false;
+                    if (f3_rank < 2 || f3_rank > 32) isTarget = false;
+                } else if (top1Odds >= 11.4) {
+                    if (t2_rank < 2 || t2_rank > 15) isTarget = false;
+                    if (f2_rank < 2 || f2_rank > 9) isTarget = false;
+                    if (f3_rank < 11 || f3_rank > 18) isTarget = false;
+                } else { isTarget = false; }
+            }
+            r.isTargetBonus = isTarget;
+        }
+    });
+
+    results.sort((a, b) => {
+        if (isBonusActive) {
+            if (a.isTargetBonus && !b.isTargetBonus) return -1;
+            if (!a.isTargetBonus && b.isTargetBonus) return 1;
+        }
+        if (mode === 'hit') return b.prob - a.prob;
+        return b.ev - a.ev;
+    });
+
+    return results;
+}
+// --- バックテスト用: 三連複カード順位算出ロジック ---
+function getFuku3Rankings(results, raceData, mode) {
+    let totalInverseOdds = 0;
+    raceData.odds.forEach(o => { if (o.o > 0) totalInverseOdds += (1 / o.o); });
+    
+    let market = { t3:{}, f3:{}, t2:{}, f2:{}, w:{} };
+    raceData.odds.forEach(o => {
+        if (o.o > 0) {
+            let trueProb = (1 / o.o) / (totalInverseOdds > 0 ? totalInverseOdds : 1);
+            market.t3[o.c] = trueProb;
+        }
+    });
+
+    for(let comb in market.t3) {
+        let prob = market.t3[comb];
+        let p = comb.split('-').map(Number);
+        let f3 = [...p].sort((a,b)=>a-b).join('=');
+        market.f3[f3] = (market.f3[f3] || 0) + prob;
+    }
+
+    let ai = { f3:{}, t2:{}, f2:{}, w:{} };
+    results.forEach(res => {
+        let prob = res.prob;
+        let p = res.comb.split('-').map(Number);
+        let f3 = [...p].sort((a,b)=>a-b).join('=');
+        let t2 = `${p[0]}-${p[1]}`;
+        let f2 = [p[0],p[1]].sort((a,b)=>a-b).join('=');
+        let w12 = [p[0],p[1]].sort((a,b)=>a-b).join('=');
+        let w13 = [p[0],p[2]].sort((a,b)=>a-b).join('=');
+        let w23 = [p[1],p[2]].sort((a,b)=>a-b).join('=');
+
+        ai.f3[f3] = (ai.f3[f3] || 0) + prob;
+        ai.t2[t2] = (ai.t2[t2] || 0) + prob;
+        ai.f2[f2] = (ai.f2[f2] || 0) + prob;
+        ai.w[w12] = (ai.w[w12] || 0) + prob;
+        ai.w[w13] = (ai.w[w13] || 0) + prob;
+        ai.w[w23] = (ai.w[w23] || 0) + prob;
+    });
+
+    let fuku3Results = [];
+    const t3InfoMap = {};
+    results.forEach(r => {
+        t3InfoMap[r.comb] = { ev: r.ev, isTarget: r.isTargetBonus };
+    });
+
+    let sortedT3Odds = [...raceData.odds].filter(o => o.o > 0).sort((a,b) => a.o - b.o);
+    let top1Odds = sortedT3Odds.length > 0 ? sortedT3Odds[0].o : 0;
+    let isBonusActive = (top1Odds >= 4.1);
+
+    for(let f3 in ai.f3) {
+        let p = f3.split('=').map(Number);
+        let p12 = [p[0],p[1]].join('=');
+        let p13 = [p[0],p[2]].join('=');
+        let p23 = [p[1],p[2]].join('=');
+
+        let ai_f3 = ai.f3[f3] || 0;
+        let ai_w  = ((ai.w[p12]||0) + (ai.w[p13]||0) + (ai.w[p23]||0)) / 3;
+        let ai_f2 = ((ai.f2[p12]||0) + (ai.f2[p13]||0) + (ai.f2[p23]||0)) / 3;
+        let ai_t2 = ((ai.t2[`${p[0]}-${p[1]}`]||0) + (ai.t2[`${p[1]}-${p[0]}`]||0) +
+                     (ai.t2[`${p[0]}-${p[2]}`]||0) + (ai.t2[`${p[2]}-${p[0]}`]||0) +
+                     (ai.t2[`${p[1]}-${p[2]}`]||0) + (ai.t2[`${p[2]}-${p[1]}`]||0)) / 6;
+        let ai_power = (ai_f3 * 0.4) + (ai_w * 0.3) + (ai_f2 * 0.2) + (ai_t2 * 0.1);
+
+        let m_power = ((market.f3[f3] || 0) * 0.4) + (ai_w * 0.3);
+
+        let perms = [
+            `${p[0]}-${p[1]}-${p[2]}`, `${p[0]}-${p[2]}-${p[1]}`,
+            `${p[1]}-${p[0]}-${p[2]}`, `${p[1]}-${p[2]}-${p[0]}`,
+            `${p[2]}-${p[0]}-${p[1]}`, `${p[2]}-${p[1]}-${p[0]}`
+        ];
+        
+        let maxEv = 0;
+        let isTargetF3 = false;
+        
+        perms.forEach(c => { 
+            let info = t3InfoMap[c];
+            if (info) {
+                if (info.isTarget) isTargetF3 = true; 
+                if (!isBonusActive || info.isTarget) {
+                    if (info.ev > maxEv) maxEv = info.ev;
+                }
+            }
+        });
+
+        fuku3Results.push({
+            comb: f3,
+            hitScore: ((ai_power * 0.7) + (m_power * 0.3)) * 100, 
+            ev: maxEv,
+            isTarget: isTargetF3
+        });
+    }
+
+    let finalFuku3 = [...fuku3Results];
+    if (isBonusActive) {
+        let filtered = fuku3Results.filter(x => x.isTarget);
+        if (filtered.length > 0) finalFuku3 = filtered;
+    }
+
+    if (mode === 'kelly') {
+        finalFuku3.sort((a,b) => b.ev - a.ev);
+    } else {
+        finalFuku3.sort((a,b) => b.hitScore - a.hitScore);
+    }
+
+    return finalFuku3;
+}
+
+// --- ★Tactical Command (14条件クロス分析＆的中率算出エンジン) ---
+async function runTacticalCommand() {
+    const resBox = document.getElementById('tacticalResult');
+    const actionBox = document.getElementById('tcActionBox');
+    const mainText = document.getElementById('tcMainText');
+    const reasonText = document.getElementById('tcReasonText');
+    const reasonsList = document.getElementById('tcReasonsList');
+    const kellyRateEl = document.getElementById('tcKellyRate');
+    const hitRateEl = document.getElementById('tcHitRate');
+    const btn = document.getElementById('btnTactical');
+
+    if(!unified) { alert('先にデータを読み込んでください'); return; }
+    btn.textContent = '14条件クロス解析中...';
+    btn.disabled = true;
+
+    // 学習データから類似レースを抽出
+    let tx = db.transaction(STORE, 'readonly');
+    let store = tx.objectStore(STORE);
+    let allRaces = await new Promise(r => { let req = store.getAll(); req.onsuccess = () => r(req.result); });
+
+    setTimeout(() => {
+        // 1. 環境特徴の抽出 (14条件)
+        let feat = getRaceFeatures(unified);
+        let currentHaran = getHaranScore(unified);
+        // 主役はAI指数を最優先にして決定する（バックテスト時の勝率変動による主役ズレを防ぐため）
+        let sortedRows = [...unified.rows].sort((a,b) => {
+            if ((b.index || 0) !== (a.index || 0)) return (b.index || 0) - (a.index || 0);
+            return b.win - a.win;
+        });
+        let top1 = sortedRows[0];
+        let top1Odds = unified.odds.length > 0 ? [...unified.odds].sort((a,b)=>a.o-b.o)[0].o : 0;
+        
+        // 65点以上80点未満を「チャレンジ」として正しく判定する
+        let grade = feat.avgScore >= 95 ? "G戦(特別)" : (feat.avgScore >= 80 ? "一般戦" : (feat.avgScore >= 65 ? "チャレンジ" : "ガールズ/新人"));
+        let season = ""; 
+        if(unified.date){
+            let m = parseInt(unified.date.split('-')[1]);
+            if(m>=3 && m<=5) season = "春"; else if(m>=6 && m<=8) season = "夏"; else if(m>=9 && m<=11) season = "秋"; else season = "冬";
+        }
+
+        // 2. 的中率算出ロジック
+        let simRaces = allRaces.filter(r => {
+            let rf = getRaceFeatures(r);
+            let diff = Math.abs(rf.avgScore - feat.avgScore);
+            return diff < 8 && rf.lineCount === feat.lineCount;
+        });
+
+        let kellyHits = 0, hitHits = 0;
+        simRaces.forEach(r => {
+            // 三連複の当たり目（数字を小さい順に並べて '=' で繋ぐ）
+            let winCombF3 = r.result.slice(0,3).sort((a,b)=>a-b).join('=');
+            
+            // Kellyモード（回収率重視：三連複トップ10点）
+            let kRes = calcRaceScores(r, {useDev:true, useBank:true, useEst:true}, 'kelly');
+            kRes = applyTargetBonusAndSort(kRes, r, 'kelly');
+            let f3Kelly = getFuku3Rankings(kRes, r, 'kelly');
+            if(f3Kelly.slice(0,10).some(x => x.comb === winCombF3)) kellyHits++;
+
+            // Hitモード（的中率重視：三連複トップ1点のみ）
+            let hRes = calcRaceScores(r, {useDev:true, useBank:true, useEst:true}, 'hit');
+            hRes = applyTargetBonusAndSort(hRes, r, 'hit');
+            let f3Hit = getFuku3Rankings(hRes, r, 'hit');
+            if(f3Hit.slice(0,1).some(x => x.comb === winCombF3)) hitHits++;
+        });
+
+        // デフォルトの表示率（データ0件の場合）
+        let kRate = simRaces.length > 0 ? (kellyHits / simRaces.length * 100) : 60.0;
+        let hRate = simRaces.length > 0 ? (hitHits / simRaces.length * 100) : 20.0;
+
+        // 3. 表示更新
+        kellyRateEl.textContent = kRate.toFixed(1) + "%";
+        hitRateEl.textContent = hRate.toFixed(1) + "%";
+        
+        let reasons = [
+            `グレード: ${grade} / 季節: ${season}`,
+            `並び: ${feat.lineCount}分戦`,
+            `主役勝率: ${(top1.win*100).toFixed(0)}% / 指数: ${top1.index > 500 ? '500以上(超抜)' : top1.index}`,
+            `主役戦型: ${top1.B > 0.4 ? '逃げ' : '差し'} (H:${top1.H.toFixed(2)}, B:${top1.B.toFixed(2)})`,
+            `オッズ断層: ${currentHaran.hasGap ? 'あり(二極化)' : '標準'} / 1番人気: ${top1Odds.toFixed(1)}倍`
+        ];
+
+        let action = "投資（標準）";
+        let modePrefix = isSimMode ? "【バックテストON】" : "【バックテストOFF】";
+        let reasonStr = simRaces.length > 0 ? "過去の類似レースに基づき、期待値通りに推移する可能性が高いです。" : `${modePrefix}このレースは過去データ照合の結果、標準的なレースです。`;
+        let bg = "#f8fafc", bord = "#cbd5e1", col = "#475569";
+
+        // 三連複用に閾値を調整（三連複10点は当たりやすく、1点は当たりにくいため基準を変更）
+        if(kRate > 65 || hRate > 30) {
+            action = "全力勝負（鉄板）"; bg = "#ecfdf5"; bord = "#10b981"; col = "#047857";
+            reasonStr = "三連複カードの的中率が平均を大きく上回っています。強気の勝負を推奨します。";
+        } else if(kRate < 40 && hRate < 10) {
+            action = "見（荒天警戒）"; bg = "#fff1f2"; bord = "#f43f5e"; col = "#be123c";
+            reasonStr = "三連複カードの的中率が極端に低く、事故率が高いです。少額または見送りを推奨。";
+        }
+
+        actionBox.style.background = bg; actionBox.style.borderColor = bord; actionBox.style.color = col;
+        mainText.textContent = action; reasonText.textContent = reasonStr;
+
+        reasonsList.innerHTML = reasons.map(r => `<li>${r}</li>`).join('');
+        resBox.style.display = 'block';
+        btn.textContent = '信頼度を再診断する'; btn.disabled = false;
+    }, 400);
+}
+// --- 全8パターンの計算ロジック (Ver.10.8 Tactical Kelly: 限界突破・ズブズブ対応版) ---
+function calcRaceScores(raceData, cfg, mode = 'kelly') {
+    const { useDev, useBank, useEst } = cfg;
+    const { rows, lines, odds, venue } = raceData;
+    
+    // ▼▼▼ グレード判定用 ▼▼▼
+    const feat = getRaceFeatures(raceData);
+    const avgScore = feat.avgScore;
+    const isSClass = avgScore >= 80;
+    const isChallenge = avgScore < 80;
+    // ▲▲▲ 追加ここまで ▲▲▲
+    
+    const bankInfo = BANK_DATA_DEF[venue];
+    let bankConst = { sengo: 1.0, makuri: 1.0, sashi: 1.0 };
+    if(useBank && bankInfo) {
+        const [straight, len] = bankInfo;
+        let isWinter = false;
+        if(raceData.date) { 
+           let m = parseInt(raceData.date.split('-')[1]);
+           if(m === 12 || m === 1 || m === 2) isWinter = true; 
+        }
+        if (len === 333 || straight < 40) { bankConst.sengo = 1.35; bankConst.sashi = 0.8; } 
+        else if (len === 500 || straight > 58) { bankConst.sengo = 0.8; bankConst.sashi = 1.25; }
+        if(isWinter) { bankConst.sengo *= 0.95; bankConst.sashi *= 1.05; }
+    }
+
+    let carLineInfo = {}; 
+    lines.forEach((lineStr, grpIdx) => { 
+        let members = lineStr.split('-').map(Number); 
+        members.forEach((c, idx) => { carLineInfo[c] = { group: grpIdx, pos: idx, total: members.length }; }); 
+    });
+
+    let haranInfo = { rank: 'B', hasGap: false };
+    if (mode === 'hit') haranInfo = getHaranScore(raceData);
+    
+    let sortedRows = [...rows].sort((a,b) => b.win - a.win);
+    
+    let kellyWinMap = {};
+    if (mode === 'kelly') {
+        let topWin = Math.max(...rows.map(r => isSimMode && r.win_linear !== undefined ? r.win_linear : Math.max(r.win, 0.01)));
+        rows.forEach(r => {
+            let baseW = isSimMode && r.win_linear !== undefined ? r.win_linear : Math.max(r.win, 0.01);
+            kellyWinMap[r.car] = baseW;
+            let l = carLineInfo[r.car];
+            if (l && l.group !== -1 && l.pos > 0) {
+                let lineArr = lines[l.group].split('-').map(Number);
+                let frontCar = lineArr[l.pos - 1];
+                let frontR = rows.find(x => x.car === frontCar);
+                if (frontR) {
+                    let frontW = isSimMode && frontR.win_linear !== undefined ? frontR.win_linear : Math.max(frontR.win, 0.01);
+                    if (frontW >= 0.3 || frontW >= topWin * 0.8) {
+                        if (kellyWinMap[r.car] < 0.065) kellyWinMap[r.car] = 0.065; 
+                    }
+                }
+            }
+        });
+    }
+
+    let cars = rows.map(r=>r.car); let combs = [];
+    const perm = (arr, m = []) => { if (m.length === 3) { combs.push(m); return; } for (let i = 0; i < arr.length; i++) { let curr = arr.slice(); let next = curr.splice(i, 1); perm(curr, m.concat(next)); }};
+    perm(cars);
+
+    const oddMap = {}; odds.forEach(o => oddMap[o.c] = o.o);
+    const maxRealOdds = odds.length > 0 ? Math.max(...odds.map(o => o.o)) : 1.0;
+
+    let totalBaseScore = 0;
+    let totalFinalScore = 0;
+
+    let scored = combs.map(c => {
+        let [c1, c2, c3] = c;
+        let r1 = rows.find(x=>x.car===c1), r2 = rows.find(x=>x.car===c2), r3 = rows.find(x=>x.car===c3);
+        
+        let l1 = carLineInfo[c1]||{group:-1,pos:-1,total:1};
+        let l2 = carLineInfo[c2]||{group:-1,pos:-1,total:1};
+        let l3 = carLineInfo[c3]||{group:-1,pos:-1,total:1};
+        let combOdds = oddMap[c.join('-')] || 0;
+        
+        let p1, p2, p3;
+        if (mode === 'kelly') {
+            p1 = kellyWinMap[c1]; p2 = kellyWinMap[c2]; p3 = kellyWinMap[c3];
+        } else {
+            p1 = isSimMode && r1.win_softmax !== undefined ? r1.win_softmax : Math.max(r1.win, 0.01);
+            p2 = isSimMode && r2.win_softmax !== undefined ? r2.win_softmax : Math.max(r2.win, 0.01);
+            p3 = isSimMode && r3.win_softmax !== undefined ? r3.win_softmax : Math.max(r3.win, 0.01);
+        }
+
+        let baseScore = 0;
+        let finalScore = 0;
+
+        if (mode === 'kelly') {
+            if(r1.score) p1 *= (1 + (r1.score - 80) / 100); 
+            if(r2.score) p2 *= (1 + (r2.score - 80) / 100);
+            if(r3.score) p3 *= (1 + (r3.score - 80) / 100);
+            
+            const rf = (r) => { if(r.score >= 85 && (r.S + r.B) < 0.05) return 0.9; return 1.0; };
+            p1 *= rf(r1); p2 *= rf(r2); p3 *= rf(r3);
+
+            let rawPower = p1 * (p2 * 0.8) * (p3 * 0.6);
+            baseScore = rawPower; 
+            
+            let tenkaiBonus = 1.0;
+
+            if(useDev) {
+                if (l1.group!==-1 && l1.group===l2.group) { 
+                    if (l1.pos > l2.pos) { tenkaiBonus *= 1.6; } else { tenkaiBonus *= 1.8; if(bankConst.sengo > 1.0) tenkaiBonus *= 1.2; } 
+                    
+                    if (l2.group === l3.group) {
+                        tenkaiBonus *= 1.3; 
+                    } else {
+                        tenkaiBonus *= 1.15;
+                        if (l1.pos < l2.pos && (l2.pos - l1.pos > 1)) tenkaiBonus *= 6.5; 
+                    }
+                } else { 
+                    tenkaiBonus *= 0.5;
+                    if (r1.B > 0.3) tenkaiBonus *= 1.2; 
+                    if (l1.group !== -1 && l2.group !== -1 && l1.pos > 0 && l2.pos > 0) tenkaiBonus *= 1.5;
+                    
+                    if (l1.group !== -1 && l1.group === l3.group) {
+                        if (l1.pos < l3.pos) {
+                            tenkaiBonus *= 3.5; 
+                        } else {
+                            tenkaiBonus *= 5.2; 
+                        }
+                    } else if (l2.group !== -1 && l2.group === l3.group) {
+                        if (l2.pos < l3.pos) tenkaiBonus *= 3.5; else tenkaiBonus *= 3.0; 
+                    } else if (l1.group !== l3.group && l2.group !== l3.group && l3.total > 1) {
+                        if (r1.B > 0.15 && l2.pos > 0 && l3.pos > 0) tenkaiBonus *= 4.5; else tenkaiBonus *= 1.5; 
+                    } else if (l3.total === 1) {
+                        tenkaiBonus *= 2.5; 
+                    }
+                }
+            }
+            let styleBonus = 1.0; 
+            if (useBank) { if (r1.B > 0.4) styleBonus *= bankConst.sengo; else styleBonus *= bankConst.sashi; }
+            finalScore = rawPower * tenkaiBonus * styleBonus;
+
+        } else if (mode === 'hit') {
+            let rawPower = p1 * (p2 * 0.8) * (p3 * 0.6);
+            baseScore = rawPower; 
+
+            let isPhantom = false;
+            if (sortedRows[0] && !c.includes(sortedRows[0].car)) isPhantom = true; 
+            if (p1 < 0.05) isPhantom = true; 
+
+            let pBonus = 1.0;
+            const rank = haranInfo.rank;
+            const hasGap = haranInfo.hasGap;
+
+            if (rank === 'S') {
+                if (isPhantom) pBonus *= 1.8;
+                if (combOdds >= 100) pBonus *= 1.2;
+            } else if (rank === 'A') {
+                if (isPhantom) pBonus *= 1.3;
+                if (combOdds >= 30 && combOdds < 100) pBonus *= 1.2;
+                if (hasGap && combOdds >= 100) pBonus *= 0.5; 
+            } else if (rank === 'B') {
+                if (hasGap && combOdds >= 80) pBonus *= 0.3;
+            } else if (rank === 'C') {
+                if (combOdds >= 50) pBonus *= 0.1; 
+                if (sortedRows[0] && c[0] === sortedRows[0].car) pBonus *= 1.3; 
+            }
+
+            let tenkaiBonus = 1.0;
+            if (useDev) {
+                if (l1.group !== -1 && l1.group === l2.group) {
+                    if (l1.pos < l2.pos) {
+                        tenkaiBonus *= 2.5; 
+                        let senko = r1, bante = r2;
+                        if (senko.B > 0.5 && (senko.score - bante.score >= 10)) tenkaiBonus *= 0.4;
+                    } else {
+                        tenkaiBonus *= 2.6; 
+                    }
+                    if (l2.group === l3.group) tenkaiBonus *= 1.6; 
+                } else {
+                    // ▼▼▼ 限界突破チューニング：スジ違い・中スジ・別線強襲・下位ズブズブ ▼▼▼
+                    let sujiChigaiBase = 0.4;
+                    // 1. バンク特性によるスジ違いペナルティの大幅緩和
+                    if (useBank && bankInfo) {
+                        const [straight, len] = bankInfo;
+                        if (len === 500 || straight > 58) sujiChigaiBase = 0.85; 
+                    }
+                    tenkaiBonus *= sujiChigaiBase;
+                    
+                    // 2. 1着が強い先行選手の場合の残り目
+                    if (r1.B > 0.3 || (r1.score && r1.score > 90)) tenkaiBonus *= 1.3; 
+                    
+                    // 3. ★中スジ（1着と3着が同ライン）の超強化
+                    if (l1.group !== -1 && l1.group === l3.group && l1.pos < l3.pos) {
+                        tenkaiBonus *= 2.4; 
+                    }
+                    
+                    // 4. ★別線強襲（緩和：得点が1着の0.95倍以上あれば実力伯仲とみなす）
+                    if (r2.win >= 0.15 || (r2.score && r1.score && r2.score >= r1.score * 0.95)) {
+                        tenkaiBonus *= 1.8; 
+                    }
+
+                    // 5. ★新追加：別線突き抜け・下位ズブズブ（1着が別線、2・3着が同ライン）
+                    if (l2.group !== -1 && l2.group === l3.group) {
+                        tenkaiBonus *= 2.0; 
+                        // さらに番手が差して2着、先行が3着に残るパターン（500mバンク等で多発）
+                        if (l2.pos > l3.pos) {
+                            tenkaiBonus *= 1.4;
+                        }
+                    }
+                }
+            }
+
+            let styleBonus = 1.0;
+            if (useBank && bankInfo) {
+                const [straight, len] = bankInfo;
+                let isSenko = (r1.B > 0.4);
+                if (len === 333 || straight < 40) { 
+                    if (isSenko) styleBonus *= 1.3; else styleBonus *= 0.8; 
+                } else if (len === 500 || straight > 58) { 
+                    if (isSenko) {
+                        styleBonus *= (r1.win >= 0.20 ? 0.95 : 0.8); 
+                    } else {
+                        styleBonus *= 1.25; 
+                    }
+                }
+            }
+            finalScore = rawPower * pBonus * tenkaiBonus * styleBonus;
+            }
+
+            // ▼▼▼ グレード別 展開ボーナス補正 ▼▼▼
+            if (useDev) {
+                let gradeTuning = 1.0;
+                if (isChallenge) {
+                    // 【チャレンジ戦】1.先行重視 / 2.千切れスジ違い
+                    if (r1.B > 0.4 || (r1.score && r1.score >= avgScore + 10)) gradeTuning *= 1.4;
+                    if (l1.group !== -1 && l2.group !== -1 && l1.group !== l2.group && r1.score && r2.score && (r1.score - r2.score > 15)) {
+                        gradeTuning *= 1.5;
+                    }
+                } else if (isSClass) {
+                    // 【S級戦】1.番手選手の差し / 2.別線強襲
+                    if (l1.group !== -1 && l1.group === l2.group && l1.pos > l2.pos) gradeTuning *= 1.2;
+                    if (l1.group !== -1 && l2.group !== -1 && l1.group !== l2.group && r2.win >= 0.15) {
+                        gradeTuning *= 1.3;
+                    }
+                }
+                finalScore *= gradeTuning;
+            }
+            // ▲▲▲ 追加ここまで ▲▲▲
+
+            totalBaseScore += baseScore;
+            totalFinalScore += finalScore;
+            
+            return { comb: c.join('-'), baseScore, finalScore, prob: 0 };
+        });
+
+    return scored.map(item => {
+        let baseProb = item.baseScore / totalBaseScore; 
+        item.prob = item.finalScore / totalFinalScore;  
+        
+        let o = oddMap[item.comb];
+        if (!o && useEst) { 
+            if(baseProb > 0) o = (1 / baseProb) * 0.75; else o = 0; 
+            if (o < maxRealOdds) o = maxRealOdds; 
+            if (o > 3000) o = 3000; 
+        }
+        item.oddsRef = o || 0;
+        item.ev = item.prob * item.oddsRef;
+        return item;
+    });
+}
+
+// --- 青色ハイライト(Kelly)信頼度判定エンジン ---
+function evaluateTrustLevel(raceData, kellyTopResult) {
+    if(!kellyTopResult) return null;
+    let score = 50; 
+    let reasons = [];
+    
+    // 1. グレード判定 (平均競走得点)
+    let scores = raceData.rows.map(r => r.score || 0).filter(s => s > 0);
+    let avgScore = scores.length > 0 ? scores.reduce((a,b)=>a+b,0)/scores.length : 80;
+    let grade = 'A/チャレンジ';
+    if(avgScore >= 98) grade = 'S級/重賞';
+    else if(avgScore < 65) grade = 'ガールズ';
+    
+    // 2. 指数ランクの取得
+    let sortedByIndex = [...raceData.rows].sort((a,b) => (b.index||0) - (a.index||0));
+    let carToIndexRank = {};
+    sortedByIndex.forEach((r, i) => carToIndexRank[r.car] = i + 1);
+    
+    // トップ推奨の1着選手データ
+    let topCar = parseInt(kellyTopResult.comb.split('-')[0]);
+    let topCarData = raceData.rows.find(r => r.car === topCar) || {};
+    let topCarRank = carToIndexRank[topCar] || 99;
+    
+    // 3. ライン構成の取得
+    let lineCount = 0;
+    if(raceData.lines) {
+        raceData.lines.forEach(l => { if(l.includes('-')) lineCount++; });
+    }
+    
+    // 4. オッズ断層判定
+    let sortedOdds = [...raceData.odds].sort((a,b) => a.o - b.o);
+    let hasGap = false;
+    for(let i=0; i<Math.min(4, sortedOdds.length - 1); i++) {
+        if(sortedOdds[i+1].o >= 30.0) break;
+        if(sortedOdds[i+1].o >= sortedOdds[i].o * 1.5) { hasGap = true; break; }
+    }
+    
+    // --- スコアリング (データ法則に基づく加点・減点) ---
+    if(grade === 'ガールズ') {
+        reasons.push('ガールズ(全単騎)は別基準で判定');
+        if(topCarRank === 1) { score += 20; reasons.push('1着推奨が指数1位 (順当なアタマからのヒモ荒れ狙い: ＋)'); }
+        else { score -= 15; reasons.push('1着推奨が指数2位以下 (アタマが荒れる確率は低め: －)'); }
+    } else {
+        if(lineCount >= 3) { score += 15; reasons.push('三分戦/細切れ戦 (混戦で展開の紛れ発生率UP: ＋)'); } 
+        else if(lineCount === 2) { score -= 15; reasons.push('二分戦 (本命サイドでの決着率UP: －)'); }
+        
+        if(!hasGap) { score += 15; reasons.push('強いオッズ断層なし (人気が割れておりオッズの歪み発生: ＋)'); } 
+        else { score -= 10; reasons.push('上位人気に1.5倍以上の断層あり (本命決着リスク: －)'); }
+        
+        if(topCarRank >= 2 && topCarRank <= 4) { score += 20; reasons.push(`1着推奨が指数${topCarRank}位 (オッズ過小評価のスイートスポット: ＋)`); } 
+        else if(topCarRank === 1) { score -= 15; reasons.push('1着推奨が指数1位 (オッズ過大評価の可能性・妙味薄め: －)'); }
+        
+        if((topCarData.B || 0) < 0.28) { score += 10; reasons.push('1着推奨が差し/捲り主体 (別線強襲やスジ分断の法則に合致: ＋)'); } 
+        else if ((topCarData.B || 0) > 0.4) { score -= 5; reasons.push('1着推奨が先行主体 (そのまま逃げ切る順当展開を懸念: －)'); }
+    }
+    
+    score = Math.max(0, Math.min(100, score));
+    let rankInfo = { rank: 'C', label: '見推奨', cls: 'rank-c' };
+    if(score >= 75) rankInfo = { rank: 'S', label: '激熱', cls: 'rank-s' };
+    else if(score >= 55) rankInfo = { rank: 'A', label: '勝負', cls: 'rank-a' };
+    else if(score >= 40) rankInfo = { rank: 'B', label: '投資', cls: 'rank-b' };
+    
+    return { score, rank: rankInfo.rank, label: rankInfo.label, cls: rankInfo.cls, reasons };
+}
+// --- パーサー① (netkeirin/AI指数) ---
+function parse1(txt) {
+  const d = normDate(txt); const venue = getVenue(txt);
+  const rM = txt.match(/(\d{1,2})R/); const race = rM ? rM[1] : null;
+  let rows = []; let lines = txt.split('\n'); let type = 'B';
+  const regexA = /^\s*(\d)\s+([^\s]+).+?(\d+)\s+(\d+\.\d+)%\s+(\d+\.\d+)%\s+(\d+\.\d+)%\s+(\d+\.\d+)%/;
+  const regexB = /^\s*(\d+)\s+(\d+)\s+(\d)\s+([^\s]+)/;
+  lines.forEach(l => {
+    let m = l.match(regexA);
+    if(m) {
+      type = 'A'; rows.push({car:+m[1], name:m[2], index:+m[3], win:+m[4]/100, S:+m[5]/100, H:+m[6]/100, B:+m[7]/100, score:0});
+    } else {
+      m = l.match(regexB);
+      if(m) rows.push({car:+m[3], name:m[4], index:+m[2], win:0, S:0, H:0, B:0, score:0});
+    }
+  });
+  let result=[]; const resM = /レース結果([\s\S]+)/.exec(txt);
+  if(resM){
+    const raw = resM[1].split(/\r?\n/).map(s=>s.replace(/\t/g,' ').replace(/ {2,}/g,' ').trim());
+    let pend=null;
+    for(const ln of raw){
+      if(!ln) continue;
+      if(/^(見解|ウマい|指数|AI指数の使い方|この予想家|※S：|車番\s*選手名|買い目|並び予想|払い戻し)/.test(ln)) break;
+      let m = ln.match(/^\s*([1-9])\s+(?:\S+\s+)?([1-9])\b/);
+      if(m){ result[+m[1]-1]=+m[2]; pend=null; continue; }
+      if(pend!=null){ m = ln.match(/^\s*(?:\S+\s+)?([1-9])\b/); if(m){ result[pend-1]=+m[1]; pend=null; continue; } }
+      m = ln.match(/^\s*([1-9])\s*$/); if(m){ pend=+m[1]; continue; }
+    }
+  }
+  result = result.filter(x => x);
+  return { venue, date: d, race, rows, result, type };
+}
+
+// --- パーサー② (Kドリ) ---
+function parse2(txt) {
+  const d = normDate(txt); const venue = getVenue(txt);
+  const rM = txt.match(/(\d{1,2})R/); const race = rM ? rM[1] : null;
+  let lines = [];
+  let lineM = txt.match(/[←<=]\s*([^\n]+)/);
+  if(lineM) {
+    let raw = lineM[1].trim();
+    lines = raw.split(/\s{2,}/).map(g => g.replace(/\s+/g, '-'));
+    if(lines.length === 1 && raw.includes('/')) lines = raw.split('/').map(x => x.trim().replace(/\s+/g, '-'));
+  }
+  let odds = []; let re = /(\d+)\s+(\d-\d-\d)\s+([\d\.]+)/g; let m;
+  while((m = re.exec(txt)) !== null) odds.push({ rank: +m[1], c: m[2], o: +m[3] });
+  if(odds.length === 0) { let re2 = /(\d-\d-\d)\s+([\d\.]+)/g; while((m = re2.exec(txt)) !== null) odds.push({ rank: 0, c: m[1], o: +m[2] }); }
+  
+  const scoreMap = {}; const playerStats = {}; let lastCar = null; const scoreRe = /[A-S][1-3]\s+(\d{2,3}\.\d{2})/;
+  const carLineRe2 = /^\s*(\d+)\s+(\d+)\s+\S+/; 
+  const carLineRe1 = /^\s*(\d+)\s+\D/; 
+  const statsRe = /(\d{2,3}\.\d{2})\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)/;
+  
+  txt.split('\n').forEach(l => {
+     let cm2 = l.match(carLineRe2);
+     if(cm2) { lastCar = +cm2[2]; } else { let cm1 = l.match(carLineRe1); if(cm1 && !l.includes('R')) { lastCar = +cm1[1]; } }
+     let sm = l.match(scoreRe); if(sm && lastCar) scoreMap[lastCar] = +sm[1];
+     let stm = l.match(statsRe);
+     if(stm && lastCar) {
+        playerStats[lastCar] = { score: +stm[1], S: +stm[2], B: +stm[3], nige: +stm[4], makuri: +stm[5], sashi: +stm[6], mark: +stm[7] };
+     }
+  });
+        return { venue, date: d, race, lines, odds, scoreMap, playerStats };
+}
+
+// --- パーサー③ (KEIRIN.JP 全通りオッズ) ---
+function parse3(txt) {
+  let d = normDate(txt); 
+  let venue = getVenue(txt);
+  let rM = txt.match(/(\d{1,2})R/); 
+  let race = rM ? rM[1] : null;
+  let odds = [];
+  
+  try {
+    // どんなコピペでも対応できるように行ごとに分解
+    let lines = txt.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '');
+    let currentFirstCar = null;
+    let currentSecondCars = [];
+    
+    for (let i = 0; i < lines.length; i++) {
+      let line = lines[i];
+      
+      // 【追加】新しいリスト形式の判定 (例: "1-2-3 10.5(1)" や "1-2-3\t10.5")
+      let listMatch = line.match(/^([1-9]-[1-9]-[1-9])\s+([\d\.]+)/);
+      if (listMatch) {
+         odds.push({ c: listMatch[1], o: parseFloat(listMatch[2]) });
+         continue; // リスト形式に合致した場合は次の行へ
+      }
+
+      // 1着車番の判定: 数字1桁のみの行 (従来のクロス表用)
+      if (/^[1-9]$/.test(line)) {
+         currentFirstCar = parseInt(line);
+      }
+      
+      // 2着の列ヘッダ判定 (従来のクロス表用)
+      let headerMatch = line.match(/(?:[^\d\s]+\s+)?([1-9](?:\s+[1-9])+)$/);
+      if (headerMatch) {
+         let nums = headerMatch[1].trim().split(/\s+/).map(Number);
+         if (nums.every(n => n >= 1 && n <= 9)) {
+            currentSecondCars = nums;
+            continue;
+         }
+      }
+      
+      // オッズ行判定 (従来のクロス表用)
+      let oddsMatch = line.match(/^([1-9]\s+\d+\.\d+)(?:\s+[1-9]\s+\d+\.\d+)*$/);
+      if (oddsMatch && currentFirstCar && currentSecondCars.length > 0) {
+         let parts = line.split(/\s+/);
+         for (let j = 0; j < parts.length; j += 2) {
+            let thirdCar = parseInt(parts[j]);
+            let val = parseFloat(parts[j+1]);
+            let secondIndex = Math.floor(j / 2);
+            if (secondIndex < currentSecondCars.length) {
+               let secondCar = currentSecondCars[secondIndex];
+               odds.push({ c: `${currentFirstCar}-${secondCar}-${thirdCar}`, o: val });
+            }
+         }
+      }
+    }
+  } catch(e) {
+    console.error("parse3 error:", e);
+  }
+  
+  return { venue, date: d, race, odds };
+}
+
+
+// --- 補完ロジック (Softmax＆Linear デュアルエンジン計算) ---
+function inferStats(rows, detailedStats) {
+  if(detailedStats && Object.keys(detailedStats).length > 0) {
+      let totalWeight = 0;
+      rows.forEach(r => {
+          const st = detailedStats[r.car];
+          if(st) {
+              let totalWins = st.nige + st.makuri + st.sashi + st.mark;
+              let adjustedScore = st.score + (totalWins * 0.25);
+              r._weight = Math.exp((adjustedScore - 80) / 3.5);
+              totalWeight += r._weight;
+              
+              let basePower = Math.max(0.01, (st.score - 50) / 100); 
+              if(totalWins > 5) basePower += 0.1; 
+              r.win_linear = parseFloat(basePower.toFixed(3));
+              
+              r.S = Math.min(0.99, st.S / 24.0);
+              r.B = Math.min(0.99, st.B / 24.0);
+              let nigeRate = (totalWins > 0) ? (st.nige / totalWins) : 0;
+              r.H = Math.min(0.99, (r.B * 0.6) + (nigeRate * 0.4));
+              
+              let senkoType = st.nige * 2 + st.makuri; let oikomiType = st.sashi + st.mark;
+              if (senkoType > oikomiType || st.nige >= 1) { if (r.B < 0.35) r.B = 0.35; }
+              r.score = st.score;
+          } else {
+              r._weight = Math.exp(-10);
+              r.S = 0; r.B = 0; r.H = 0; r.score = 0;
+              r.win_linear = 0.01;
+          }
+      });
+      rows.forEach(r => {
+          if (totalWeight > 0 && r._weight) r.win_softmax = r._weight / totalWeight; else r.win_softmax = 0.01;
+          r.win_softmax = parseFloat(r.win_softmax.toFixed(3));
+          r.win = r.win_softmax; 
+          delete r._weight;
+      });
+  } else {
+      rows.forEach(r => { 
+        if(r.win === 0 && r.index > 0) { 
+            let p = r.index / 500; 
+            r.win = parseFloat(p.toFixed(3)); 
+            r.win_softmax = r.win; r.win_linear = r.win;
+            r.S = r.index>100?0.2:0.05; r.H = r.index>100?0.1:0.02; r.B = r.index>100?0.1:0.02; 
+        }
+      });
+  }
+  return rows;
+}
+
+// --- 統合・表示 ---
+async function doUnify() {
+  const s = document.getElementById('statusBadge'); const e = document.getElementById('errMsg');
+  const bSave = document.getElementById('btnSave'); const bKelly = document.getElementById('btnKelly'); const bHit = document.getElementById('btnHit');
+  const tb = document.querySelector('#pTable tbody');
+  const bSim = document.getElementById('btnSimMode');
+  const bTac = document.getElementById('btnTactical');
+  
+  e.style.display='none'; bSave.disabled = true; bKelly.disabled = true; bHit.disabled = true;
+  if(bTac) bTac.disabled = true;
+  document.getElementById('trustBox').style.display = 'none';
+
+  let displayRows = []; let displayLines = []; let displayOdds = []; let displayResult = []; let displayScoreMap = {};
+  
+  if(data1 && data1.rows.length > 0) {
+     let tempRows = JSON.parse(JSON.stringify(data1.rows));
+     let stats = (data2 && data2.playerStats) ? data2.playerStats : null;
+     if(data1.type === 'B' || isSimMode) { tempRows = inferStats(tempRows, stats); } 
+     else if(stats) { tempRows.forEach(r => { if(stats[r.car]) r.score = stats[r.car].score; }); }
+     displayRows = tempRows; if(data1.result) displayResult = data1.result;
+  }
+    if(data2) { 
+      if(data2.lines) displayLines = data2.lines; 
+      if(data2.scoreMap) displayScoreMap = data2.scoreMap; 
+  }
+  // ②ではなく、③欄(KEIRIN.JP)のオッズを優先して採用する
+  if(data3 && data3.odds && data3.odds.length > 0) { 
+      displayOdds = data3.odds; 
+  } else if (data2 && data2.odds) {
+      displayOdds = data2.odds; // ③が無い場合のみ②を使う
+  }
+
+  
+  const thWin = document.querySelector('#pTable thead tr th:nth-child(4)');
+  if (thWin) thWin.textContent = isSimMode ? '勝率(回)' : '勝率';
+
+  tb.innerHTML = '';
+  let stats = (data2 && data2.playerStats) ? data2.playerStats : {};
+  displayRows.forEach(r => {
+    if(displayScoreMap[r.car] && !r.score) r.score = displayScoreMap[r.car];
+    let kimariInfo = ''; let sInfo = ''; let bInfo = '';
+    if(stats[r.car]) { let st = stats[r.car]; kimariInfo = `<div class="stat-kimari">逃${st.nige}捲${st.makuri}差${st.sashi}マ${st.mark}</div>`; sInfo = `<div class="stat-sub">(${st.S})</div>`; bInfo = `<div class="stat-sub">(${st.B})</div>`; }
+    let tr = document.createElement('tr');
+    
+    let winClass = isSimMode ? 'col-hl-yellow' : '';
+    let winCellHtml = '';
+    if (isSimMode) {
+        let wSoft = (r.win_softmax !== undefined) ? r.win_softmax.toFixed(3) : ((r.win!==undefined) ? r.win.toFixed(3) : '0.000');
+        let wLin = (r.win_linear !== undefined) ? r.win_linear.toFixed(3) : ((r.win!==undefined) ? r.win.toFixed(3) : '0.000');
+        winCellHtml = `<div style="line-height:1.2; padding:2px 0;">${wSoft}<br><span style="font-size:10px; color:#854d0e; font-weight:normal;">(${wLin})</span></div>`;
+    } else {
+        winCellHtml = (r.win!==undefined) ? r.win.toFixed(3) : '0.000';
+    }
+
+    tr.innerHTML = `<td>${r.car}</td><td><div style="font-weight:700">${r.name}</div>${kimariInfo}</td><td class="val-idx">${r.index||'0'}</td><td class="${winClass}">${winCellHtml}</td><td>${(r.S!==undefined)?r.S.toFixed(2):'0.00'}${sInfo}</td><td>${(r.H!==undefined)?r.H.toFixed(2):'0.00'}</td><td>${(r.B!==undefined)?r.B.toFixed(2):'0.00'}${bInfo}</td><td>${(r.score!==undefined)?r.score.toFixed(2):'0.00'}</td>`;
+    tb.appendChild(tr);
+  });
+  
+  let senkeiName = '—';
+  if(displayRows.length===0) {
+      document.getElementById('dispType').textContent = '—';
+  } else if (displayLines && displayLines.length > 0) {
+      let lineCount = 0; let tankiCount = 0; let lineLengths = []; let runners = [];
+      displayLines.forEach(l => {
+          let parts = l.split('-');
+          if (parts.length > 1) { lineCount++; lineLengths.push(parts.length); } else { tankiCount++; }
+          let headCar = parseInt(parts[0]);
+          if (!isNaN(headCar)) { let r = displayRows.find(x => x.car === headCar); if (r) runners.push(r); }
+      });
+      lineLengths.sort((a,b) => b-a);
+      let detailStr = `[${lineLengths.join('-')}${lineLengths.length>0 && tankiCount>0 ? '/' : ''}${tankiCount>0 ? '単'+tankiCount : ''}]`;
+      if(lineLengths.length===0 && tankiCount>0) detailStr = `[単${tankiCount}]`;
+
+      if (lineCount === 2) senkeiName = `二分戦 ${detailStr}`; 
+      else if (lineCount === 3) senkeiName = `三分戦 ${detailStr}`; 
+      else if (lineCount >= 4) senkeiName = `細切れ戦 ${detailStr}`; 
+      else if (lineCount === 0 && tankiCount > 0) senkeiName = `全単騎 ${detailStr}`;
+      else senkeiName = `乱戦 ${detailStr}`;
+
+      let heavyRunners = runners.filter(r => (r.B || 0) >= 0.25);
+      if (heavyRunners.length === 1) { 
+          let dominant = heavyRunners[0]; let others = runners.filter(r => r.car !== dominant.car); 
+          if (others.every(r => (r.B || 0) < 0.1) && others.length > 0) senkeiName = `先行一車 ${detailStr}`; 
+      }
+      document.getElementById('dispType').textContent = senkeiName;
+  } else { document.getElementById('dispType').textContent = '—'; }
+  
+  document.getElementById('dispLine').textContent = '← ' + (displayLines.length ? displayLines.join(' / ') : '—');
+  document.getElementById('dispResult').textContent = (displayResult.length ? displayResult.join('-') : '—');
+    // オッズ例を③欄の正確なデータから抽出 (人気順表示のみ)
+  let oStr = '—';
+  if (displayOdds && displayOdds.length > 0) {
+      // オッズを人気順（倍率の低い順）にソート
+      const sorted = [...displayOdds].sort((a, b) => a.o - b.o);
+      
+      // 1位から5位まで
+      const top5 = sorted.slice(0, 5).map((o, idx) => `(${idx + 1})${o.c}:${o.o}`).join(' ');
+      
+      // 51位から55位まで（データがある場合のみ）
+      let rank51_55 = '';
+      if (sorted.length >= 55) {
+          rank51_55 = ' | ' + sorted.slice(50, 55).map((o, idx) => `(${idx + 51})${o.c}:${o.o}`).join(' ');
+      } else if (sorted.length > 50) {
+          rank51_55 = ' | ' + sorted.slice(50).map((o, idx) => `(${idx + 51})${o.c}:${o.o}`).join(' ');
+      }
+      
+      // 「1-5位:」や「51-55位:」などのテキストを削除し結合
+      oStr = `${top5}${rank51_55}`;
+  }
+  document.getElementById('dispOdds').textContent = oStr;
+
+  
+  unified = null;
+  const dvElem = document.getElementById('dispDateVenue'); const bkElem = document.getElementById('dispBank');
+  dvElem.textContent = '—'; bkElem.textContent = '—';
+  
+  // 中身がしっかり入っているかを厳密にチェック
+  let valid1 = data1 && data1.rows && data1.rows.length > 0;
+  let valid2 = data2 && data2.lines && data2.lines.length > 0;
+  let valid3 = data3 && data3.odds && data3.odds.length > 0;
+
+  if(!valid1 || !valid2 || !valid3) { 
+      if(bSim && isSimMode) { isSimMode=false; bSim.className='btn-toggle off'; bSim.textContent='バックテスト: OFF'; }
+      if(bSim) bSim.disabled = true;
+  }
+
+  if(!valid1 && !valid2 && !valid3) { s.textContent = 'データ待ち'; s.className='status-badge'; return; }
+  
+  let d1s = valid1 ? ((data1.date && data1.date.str) ? data1.date.str : '---') : '未入力';
+  let v1 = valid1 ? (data1.venue || '---') : '---'; 
+  let r1 = valid1 ? (data1.race || '-') : '-';
+  
+  let d2s = valid2 ? ((data2.date && data2.date.str) ? data2.date.str : '---') : '未入力';
+  let v2 = valid2 ? (data2.venue || '---') : '---'; 
+  let r2 = valid2 ? (data2.race || '-') : '-';
+  
+  let d3s = valid3 ? `取得済(${data3.odds.length}件)` : '未入力/ｴﾗｰ';
+  
+  if(!valid1 || !valid2 || !valid3) { 
+      s.textContent = '一部データ入力中'; 
+      s.className='status-badge'; 
+      e.style.display='block'; 
+      e.textContent = `#照合待機: ①${d1s} ${v1} ${r1}R | ②${d2s} ${v2} ${r2}R | ③オッズ:${d3s}`; 
+      return; 
+  }
+  
+  if(data1.date && !data1.date.y && data2.date && data2.date.y) { data1.date.y = data2.date.y; data1.date.str = `${data1.date.y}-${data1.date.m}-${data1.date.d}`; d1s = data1.date.str; }
+  const vMatch = data1.venue === data2.venue; const rMatch = parseInt(data1.race) === parseInt(data2.race);
+  let dMatch = true;
+  if(data1.date && data1.date.y && data2.date && data2.date.y) dMatch = (data1.date.str === data2.date.str);
+  else if (data1.date && data2.date) dMatch = (data1.date.m === data2.date.m && data1.date.d === data2.date.d);
+  
+  if(!vMatch || !rMatch || !dMatch) { 
+      s.textContent='照合不一致'; 
+      s.className='status-badge'; 
+      e.style.display='block'; 
+      e.textContent = `#照合待機/エラー: ①${d1s} ${v1} ${r1}R ↔ ②${d2s} ${v2} ${r2}R (※会場や日付が一致しません)`; 
+      return; 
+  }
+  
+  const hasResult = displayResult.length >= 2;
+  s.textContent = hasResult ? '学習可能 (結果あり)' : '解析完了 (結果なし)';
+  s.className = hasResult ? 'status-badge ok' : 'status-badge';
+  unified = { date: data1.date ? data1.date.str : '????-??-??', venue: data1.venue, race: data1.race, rows: displayRows, lines: displayLines, odds: displayOdds, result: displayResult };
+  dvElem.textContent = `${unified.date} ${unified.venue} ${unified.race}R`;
+  let bank = BANK_DATA_DEF[unified.venue]; bkElem.textContent = bank ? `${bank[1]}バンク (${bank[0]}m)` : '不明';
+  
+  if (bSim) bSim.disabled = !hasResult; 
+  bSave.disabled = !hasResult || isSimMode; 
+  bKelly.disabled = false; bHit.disabled = false;
+  if(bTac) bTac.disabled = false;
+}
+
+// --- 予測ステート管理 ---
+function clearPredictionState() {
+  document.getElementById('predOut').innerHTML = '';
+  document.getElementById('trustBox').style.display = 'none';
+  localStorage.removeItem('kai_pred_html');
+  localStorage.removeItem('kai_pred_mode');
+  localStorage.removeItem('kai_trust_html');
+  localStorage.removeItem('kai_trust_class');
+  document.getElementById('btnKelly').classList.remove('active-mode');
+  document.getElementById('btnHit').classList.remove('active-mode');
+}
+
+// --- ★予測ロジック (画面表示用) ---
+function predict(mode) {
+  if(!unified) return;
+  const out = document.getElementById('predOut');
+  const tBox = document.getElementById('trustBox');
+  const btnK = document.getElementById('btnKelly'); const btnH = document.getElementById('btnHit');
+  
+  if(mode === 'kelly') { btnK.classList.add('active-mode'); btnH.classList.remove('active-mode'); } 
+  else { btnH.classList.add('active-mode'); btnK.classList.remove('active-mode'); }
+  
+  const currentHeight = out.offsetHeight; if(currentHeight > 0) out.style.minHeight = currentHeight + 'px';
+  out.innerHTML = '<div class="status-badge">AI 鬼解析中...</div>';
+  tBox.style.display = 'none';
+  
+  setTimeout(() => {
+    const currentCfg = {
+        useDev: document.getElementById('ckDev').checked,
+        useBank: document.getElementById('ckBank').checked,
+        useEst: true
+    };
+    
+    let results = calcRaceScores(unified, currentCfg, mode);
+    
+    if (mode === 'hit') results.sort((a,b) => b.prob - a.prob); 
+    else results.sort((a,b) => b.ev - a.ev);
+    
+    
+
+    const goldSet = getGoldSet(unified);
+    const winnerComb = (unified.result && unified.result.length >= 2) ? unified.result.slice(0,3).join('-') : null;
+
+    const oddMap = {}; let allOddsArr = [];
+    unified.odds.forEach(o => { oddMap[o.c] = o.o; allOddsArr.push({c:o.c, o:o.o}); });
+    allOddsArr.sort((a,b) => a.o - b.o);
+    let gapCombs = {}; 
+    if(allOddsArr.length > 0) {
+        for(let i = 0; i < allOddsArr.length - 1; i++) {
+            if(allOddsArr[i+1].o > allOddsArr[i].o * 1.5) { gapCombs[allOddsArr[i].c] = true; }
+        }
+    }
+
+    // =========================================================================
+    // 【新機能】市場オッズから全券種の推定オッズを算出し、内部で人気順リスト化
+    // =========================================================================
+    let totalInverseOdds = 0;
+    unified.odds.forEach(o => { if (o.o > 0) totalInverseOdds += (1 / o.o); });
+    
+    let market = { t3:{}, f3:{}, t2:{}, f2:{}, w:{} };
+    unified.odds.forEach(o => {
+        if (o.o > 0) {
+            let trueProb = (1 / o.o) / (totalInverseOdds > 0 ? totalInverseOdds : 1);
+            market.t3[o.c] = trueProb;
+        }
+    });
+
+    for(let comb in market.t3) {
+        let prob = market.t3[comb];
+        let p = comb.split('-').map(Number);
+        let f3 = [...p].sort((a,b)=>a-b).join('=');
+        let t2 = `${p[0]}-${p[1]}`;
+        let f2 = [p[0],p[1]].sort((a,b)=>a-b).join('=');
+        let w12 = [p[0],p[1]].sort((a,b)=>a-b).join('=');
+        let w13 = [p[0],p[2]].sort((a,b)=>a-b).join('=');
+        let w23 = [p[1],p[2]].sort((a,b)=>a-b).join('=');
+
+        market.f3[f3] = (market.f3[f3] || 0) + prob;
+        market.t2[t2] = (market.t2[t2] || 0) + prob;
+        market.f2[f2] = (market.f2[f2] || 0) + prob;
+        market.w[w12] = (market.w[w12] || 0) + prob;
+        market.w[w13] = (market.w[w13] || 0) + prob;
+        market.w[w23] = (market.w[w23] || 0) + prob;
+    }
+
+    let estLists = { f3:[], t2:[], f2:[], w:[] };
+
+    for(let comb in market.f3) {
+        let rawOdds = 0.75 / market.f3[comb];
+        let estOdds = rawOdds > 10.0 ? Math.pow(rawOdds, 0.85) * 1.1 : rawOdds * 0.95; 
+        estLists.f3.push({ comb: comb, prob: market.f3[comb], o: Math.max(1.0, estOdds) });
+    }
+    for(let comb in market.t2) {
+        let rawOdds = 0.75 / market.t2[comb];
+        let estOdds = rawOdds > 10.0 ? Math.pow(rawOdds, 0.95) * 1.05 : rawOdds * 0.95;
+        estLists.t2.push({ comb: comb, prob: market.t2[comb], o: Math.max(1.0, estOdds) });
+    }
+    for(let comb in market.f2) {
+        let rawOdds = 0.75 / market.f2[comb];
+        let estOdds = Math.pow(rawOdds, 1.05) * 1.3;
+        estLists.f2.push({ comb: comb, prob: market.f2[comb], o: Math.max(1.0, estOdds) });
+    }
+    for(let comb in market.w) {
+        let rawOdds = 0.75 / market.w[comb];
+        let estOdds = (rawOdds / 3.0) * 1.15;
+        estLists.w.push({ comb: comb, prob: market.w[comb], o: Math.max(1.0, estOdds) });
+    }
+
+    estLists.f3.sort((a,b) => a.o - b.o);
+    estLists.t2.sort((a,b) => a.o - b.o);
+    estLists.f2.sort((a,b) => a.o - b.o);
+    estLists.w.sort((a,b) => a.o - b.o);
+
+    unified.marketEstimates = estLists;
+
+    // -------------------------------------------------------------------------
+    // AI予測の確率計算
+    // -------------------------------------------------------------------------
+    let ai = { t3:{}, f3:{}, t2:{}, f2:{}, w:{} };
+    results.forEach(res => {
+        let prob = res.prob;
+        let p = res.comb.split('-').map(Number);
+        let f3 = [...p].sort((a,b)=>a-b).join('=');
+        let t2 = `${p[0]}-${p[1]}`;
+        let f2 = [p[0],p[1]].sort((a,b)=>a-b).join('=');
+        let w12 = [p[0],p[1]].sort((a,b)=>a-b).join('=');
+        let w13 = [p[0],p[2]].sort((a,b)=>a-b).join('=');
+        let w23 = [p[1],p[2]].sort((a,b)=>a-b).join('=');
+
+        ai.t3[res.comb] = prob;
+        ai.f3[f3] = (ai.f3[f3] || 0) + prob;
+        ai.t2[t2] = (ai.t2[t2] || 0) + prob;
+        ai.f2[f2] = (ai.f2[f2] || 0) + prob;
+        ai.w[w12] = (ai.w[w12] || 0) + prob;
+        ai.w[w13] = (ai.w[w13] || 0) + prob;
+        ai.w[w23] = (ai.w[w23] || 0) + prob;
+    });
+
+    // =========================================================================
+    // 【新機能】三連複と三連単の「条件合致（Target Bonus）」一元化処理
+    // =========================================================================
+    let sortedT3Odds = [...unified.odds].filter(o => o.o > 0).sort((a,b) => a.o - b.o);
+    let top1Odds = sortedT3Odds.length > 0 ? sortedT3Odds[0].o : 0;
+    // S級戦の条件(4.1倍〜)をカバーするため、下限を4.1に変更
+    let isBonusActive = (top1Odds >= 4.1 && unified.marketEstimates);
+    let est = unified.marketEstimates;
+
+    if (isBonusActive) {
+        results.forEach(r => {
+            let p = r.comb.split('-').map(Number);
+            let t2 = `${p[0]}-${p[1]}`;
+            let f2 = [p[0],p[1]].sort((a,b)=>a-b).join('=');
+            let f3 = [...p].sort((a,b)=>a-b).join('=');
+            let w12 = [p[0],p[1]].sort((a,b)=>a-b).join('=');
+            let w13 = [p[0],p[2]].sort((a,b)=>a-b).join('=');
+            let w23 = [p[1],p[2]].sort((a,b)=>a-b).join('=');
+
+            let t2_rank = est.t2.findIndex(x => x.comb === t2) + 1;
+            let f2_rank = est.f2.findIndex(x => x.comb === f2) + 1;
+            let f3_rank = est.f3.findIndex(x => x.comb === f3) + 1;
+            let w12_rank = est.w.findIndex(x => x.comb === w12) + 1;
+            let w13_rank = est.w.findIndex(x => x.comb === w13) + 1;
+            let w23_rank = est.w.findIndex(x => x.comb === w23) + 1;
+
+            let isTarget = true;
+            const feat = getRaceFeatures(unified);
+            const isSClass = feat.avgScore >= 80;
+            const isChallenge = feat.avgScore < 80;
+
+            if (isSClass) {
+                // ①＆② S級戦（平均得点 98以上）の条件（オッズ・順位条件変更版）
+                if (top1Odds >= 4.1 && top1Odds < 12.6) {
+                    if (t2_rank < 1 || t2_rank > 29) isTarget = false; // 二車単 1〜29位
+                    if (f2_rank < 1 || f2_rank > 15) isTarget = false; // 二車複 1〜15位
+                    if (f3_rank < 1 || f3_rank > 30) isTarget = false; // 三連複 1〜30位
+                } else if (top1Odds >= 12.6) {
+                    if (t2_rank < 1 || t2_rank > 42) isTarget = false; // 二車単 1〜42位
+                    if (f2_rank < 1 || f2_rank > 21) isTarget = false; // 二車複 1〜21位
+                    if (f3_rank < 1 || f3_rank > 32) isTarget = false; // 三連複 1〜32位
+                } else {
+                    isTarget = false;
+                }
+            } else if (isChallenge) {
+                // ③＆④ チャレンジ戦（平均得点 約75未満）の条件
+                if (top1Odds >= 4.4 && top1Odds < 11.4) {
+                    if (t2_rank < 2 || t2_rank > 28) isTarget = false; // ← 4から2へ変更
+                    if (f2_rank < 1 || f2_rank > 15) isTarget = false;
+                    if (f3_rank < 2 || f3_rank > 32) isTarget = false;
+                } else if (top1Odds >= 11.4) {
+                    if (t2_rank < 2 || t2_rank > 15) isTarget = false;
+                    if (f2_rank < 2 || f2_rank > 9) isTarget = false;
+                    if (f3_rank < 11 || f3_rank > 18) isTarget = false;
+                } else {
+                    isTarget = false;
+                }
+                        }
+            // ▼▼▼ 一般戦の条件判定は削除（すべて合致として扱う） ▼▼▼
+
+            r.isTargetBonus = isTarget;
+
+        });
+
+        results.sort((a, b) => {
+            if (a.isTargetBonus && !b.isTargetBonus) return -1;
+            if (!a.isTargetBonus && b.isTargetBonus) return 1;
+            if (mode === 'hit') return b.prob - a.prob;
+            return b.ev - a.ev;
+        });
+    }
+
+    // -------------------------------------------------------------------------
+    // 三連複の評価スコア算出と描画
+    // -------------------------------------------------------------------------
+    let fuku3Results = [];
+    
+    // 三連単の「EV」と「条件クリア判定」をセットで記憶させる
+    const t3InfoMap = {};
+    results.forEach(r => {
+        t3InfoMap[r.comb] = { ev: r.ev, isTarget: r.isTargetBonus };
+    });
+
+    for(let f3 in ai.f3) {
+        let p = f3.split('=').map(Number);
+        let p12 = [p[0],p[1]].join('=');
+        let p13 = [p[0],p[2]].join('=');
+        let p23 = [p[1],p[2]].join('=');
+
+        let ai_f3 = ai.f3[f3] || 0;
+        let ai_w  = ((ai.w[p12]||0) + (ai.w[p13]||0) + (ai.w[p23]||0)) / 3;
+        let ai_f2 = ((ai.f2[p12]||0) + (ai.f2[p13]||0) + (ai.f2[p23]||0)) / 3;
+        let ai_t2 = ((ai.t2[`${p[0]}-${p[1]}`]||0) + (ai.t2[`${p[1]}-${p[0]}`]||0) +
+                     (ai.t2[`${p[0]}-${p[2]}`]||0) + (ai.t2[`${p[2]}-${p[0]}`]||0) +
+                     (ai.t2[`${p[1]}-${p[2]}`]||0) + (ai.t2[`${p[2]}-${p[1]}`]||0)) / 6;
+        let ai_power = (ai_f3 * 0.4) + (ai_w * 0.3) + (ai_f2 * 0.2) + (ai_t2 * 0.1);
+
+        let m_power = ((market.f3[f3] || 0) * 0.4) + (ai_w * 0.3);
+
+        let perms = [
+            `${p[0]}-${p[1]}-${p[2]}`, `${p[0]}-${p[2]}-${p[1]}`,
+            `${p[1]}-${p[0]}-${p[2]}`, `${p[1]}-${p[2]}-${p[0]}`,
+            `${p[2]}-${p[0]}-${p[1]}`, `${p[2]}-${p[1]}-${p[0]}`
+        ];
+        
+        let maxEv = 0;
+        let isTargetF3 = false;
+        let excludedCombs = []; // ★除外された買い目を保存する配列を追加
+        
+        // 裏表6通りのうち、条件を満たした目の中だけでMAX EVを取る
+        perms.forEach(c => { 
+            let info = t3InfoMap[c];
+            if (info) {
+                if (info.isTarget) {
+                    isTargetF3 = true; 
+                } else {
+                    if (isBonusActive) excludedCombs.push(c); // ★条件から漏れた目を記録
+                }
+                
+                if (!isBonusActive || info.isTarget) {
+                    if (info.ev > maxEv) maxEv = info.ev;
+                }
+            }
+        });
+
+        let matchedEst = estLists.f3.find(x => x.comb === f3);
+        let estOdds = matchedEst ? matchedEst.o : 999.9;
+
+        fuku3Results.push({
+            comb: f3,
+            hitScore: ((ai_power * 0.7) + (m_power * 0.3)) * 100, 
+            ev: maxEv,
+            estOdds: estOdds,
+            isTarget: isTargetF3,
+            excluded: excludedCombs // ★オブジェクトに追加
+        });
+    }
+
+    let finalFuku3 = [...fuku3Results];
+    if (isBonusActive) {
+        let filtered = fuku3Results.filter(x => x.isTarget);
+        if (filtered.length > 0) finalFuku3 = filtered;
+    }
+
+    // ★ここで確実にEV順（または的中率順）にソートを実行する！
+    if (mode === 'kelly') {
+        finalFuku3.sort((a,b) => b.ev - a.ev);
+    } else {
+        finalFuku3.sort((a,b) => b.hitScore - a.hitScore);
+    }
+
+    const rankColors = ['#fef08a', '#e2e8f0', '#ffedd5', '#f1f5f9', '#f1f5f9', '#f1f5f9', '#f1f5f9', '#f1f5f9', '#f1f5f9', '#f1f5f9'];
+    const rankTextColors = ['#854d0e', '#475569', '#9a3412', '#64748b', '#64748b', '#64748b', '#64748b', '#64748b', '#64748b', '#64748b'];
+
+    let recHtml = `<div style="margin-bottom: 12px; background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:10px;">
+        <div style="font-size:12px; font-weight:800; color:#1e293b; margin-bottom:8px; border-bottom:1px solid var(--line); padding-bottom:4px; display:flex; align-items:center; gap:6px;">
+            <span style="background:${mode==='kelly'?'#f59e0b':'#3b82f6'}; color:#fff; padding:2px 6px; border-radius:4px; font-size:10px;">AI×市場オッズ 突合(3連複)</span>
+            ${mode === 'kelly' ? 'MAX期待値方式 TOP10' : '的中率重視(総合支持) TOP10'}
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:4px;">`;
+
+    finalFuku3.slice(0, 10).forEach((sr, idx) => {
+        let pVal = mode === 'kelly' ? sr.ev.toFixed(1) : sr.hitScore.toFixed(1);
+        let pLabel = mode === 'kelly' ? 'EV' : '点';
+        let isWin = (winnerComb && winnerComb.split('-').sort().join('=') === sr.comb);
+        let borderStyle = isWin ? 'border:2px solid #dc2626;' : 'border:1px solid var(--line);';
+        
+        // ★除外リストのHTMLを生成
+        let exclHtml = '';
+        if (sr.excluded && sr.excluded.length > 0) {
+            // 最大3個ずつで改行するように配列を分割
+            let chunkedExcl = [];
+            for (let j = 0; j < sr.excluded.length; j += 3) {
+                chunkedExcl.push(sr.excluded.slice(j, j + 3).join('/'));
+            }
+            let exclText = chunkedExcl.join('<br>');
+            
+            // 「除外:」の文字色をEVラベルと同じグレー(#64748b)に、買い目の数字は青色(#2563eb)に設定
+            exclHtml = `<div style="font-size:7px; letter-spacing:-0.5px; color:#2563eb; margin-top:3px; text-align:center; line-height:1.1; width:100%; padding:0 1px; box-sizing:border-box; white-space:nowrap;"><span style="color:#64748b; font-weight:bold; font-size:7.5px;">除外:</span><br>${exclText}</div>`;
+        }
+
+        recHtml += `<div style="background:#fff; ${borderStyle} border-radius:6px; display:flex; flex-direction:column; align-items:center; padding:4px 0; box-shadow:0 1px 2px rgba(0,0,0,0.05); overflow:hidden;">
+            <div style="background:${rankColors[idx]}; color:${rankTextColors[idx]}; font-size:8px; font-weight:800; padding:1px 4px; border-radius:10px; margin-bottom:2px;">${idx+1}位</div>
+            <div class="mono" style="${isWin ? 'color:#dc2626;' : 'color:#0f172a;'} font-size:11px; font-weight:900; letter-spacing:-0.5px;">${sr.comb}</div>
+            <div style="font-size:8px; color:#64748b; margin-top:1px;">${pLabel}:<span style="color:#2563eb; font-weight:700;">${pVal}</span></div>
+            ${exclHtml}
+        </div>`;
+    });
+    recHtml += `</div></div>`;
+
+    // -------------------------------------------------------------------------
+    // 三連単リストの描画
+    // -------------------------------------------------------------------------
+    let limit = +document.getElementById('numPicks').value;
+    let html = recHtml + `<table class="prediction-table"><thead><tr><th>#</th><th>買い目</th><th>${mode==='kelly'?'EV':'率'}</th><th>オッズ</th><th>判定</th></tr></thead><tbody>`;
+    
+    results.slice(0, limit).forEach((s, i, arr) => {
+      if (i > 0 && arr[i-1].isTargetBonus && !s.isTargetBonus) {
+          html += `<tr><td colspan="5" style="padding:0; height:2px; background:#ef4444;"></td></tr>`;
+      }
+      
+      let o = s.oddsRef, dispO = o ? o.toFixed(1) : '—'; 
+      let isReal = !!oddMap[s.comb];
+      if(!isReal && currentCfg.useEst) dispO += '<span class="tag-est">推</span>';
+      if(gapCombs[s.comb]) dispO += ' <span style="background:#0f172a;color:#fff;font-size:9px;padding:1px 3px;border-radius:2px;">断層</span>';
+      let mainVal = mode === 'hit' ? (s.prob*100).toFixed(1)+'%' : s.ev.toFixed(2);
+      let style = s.ev >= 1.5 ? 'color:#dc2626' : (s.ev >= 1.0 ? 'color:#2563eb' : 'color:#64748b');
+      
+      let judge = '';
+      if(mode === 'kelly') { 
+          if(s.ev >= 1.5) judge = '<span class="judge-badge fire">激熱</span>'; 
+          else if(s.ev >= 1.0) judge = '<span class="judge-badge ok">投資</span>'; 
+          else judge = '<span style="font-size:10px;color:#cbd5e1">見</span>'; 
+      } else { 
+          if(s.prob >= 0.10) judge = '<span class="judge-badge ok">本命</span>'; 
+          else if(s.prob >= 0.04) judge = '<span class="judge-badge">対抗</span>'; 
+          else judge = '<span style="font-size:10px;color:#cbd5e1">穴</span>'; 
+      }
+      
+      let rowClasses = [];
+      if(winnerComb && s.comb === winnerComb) rowClasses.push('match-win');
+      if(goldSet.has(s.comb)) { rowClasses.push('row-hl-blue'); }
+      if(winnerComb && s.comb === winnerComb && !rowClasses.includes('row-hl-blue')) { rowClasses.push('win-row'); }
+      
+      html += `<tr class="${rowClasses.join(' ')}"><td>${i+1}</td><td class="mono" style="font-weight:700">${s.comb}</td><td style="${style} font-weight:bold">${mainVal}</td><td>${dispO}</td><td>${judge}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    
+    out.innerHTML = html; out.style.minHeight = ''; 
+    localStorage.setItem('kai_pred_html', html);
+    localStorage.setItem('kai_pred_mode', mode);
+  }, 100); 
+}
+
+// --- GoldSet (青色ハイライト) 抽出 ---
+function getGoldSet(raceData) {
+    let goldSet = new Set();
+    LOGIC_PATTERNS.forEach(pattern => {
+        const config = { useDev: pattern[0], useBank: pattern[1], useEst: pattern[2] };
+        const results = calcRaceScores(raceData, config, 'kelly'); 
+        results.forEach(res => {
+            if (res.ev >= 1.0) { 
+                goldSet.add(res.comb);
+            }
+        });
+    });
+    return goldSet;
+}
+// --- ★AI予想 配当傾向アナライザー (動的・断層クラスタリング版) ---
+async function analyzeManshu() {
+    const resBox = document.getElementById('manshuResult');
+    const countEl = document.getElementById('msSimCount');
+    const modeEl = document.getElementById('msModeText');
+    const hitRateEl = document.getElementById('msHitRate');
+    const hitDetailEl = document.getElementById('msHitDetail');
+    const kellyRateEl = document.getElementById('msKellyRate');
+    const kellyDetailEl = document.getElementById('msKellyDetail');
+    const recEl = document.getElementById('msRecommend');
+    const meterEl = document.getElementById('trendMeter');
+    const meterText = document.getElementById('trendText');
+
+    if(!unified) { alert('先にデータを読み込んでください'); return; }
+    
+    const btn = document.getElementById('btnManshu');
+    if(btn) { btn.textContent = '分析中...'; btn.disabled = true; }
+    
+    await new Promise(r => setTimeout(r, 50)); 
+
+    if(!db) { if(btn){btn.textContent = 'データアクセス不可'; btn.disabled = false;} return; }
+
+    let tx = db.transaction(STORE, 'readonly');
+    let store = tx.objectStore(STORE);
+    let allRaces = await new Promise(r => { let req = store.getAll(); req.onsuccess = () => r(req.result); });
+
+    const searchResult = findSimilarRaces(unified, allRaces);
+    const matchedRaces = searchResult.races;
+
+    if (matchedRaces.length === 0) {
+        if(resBox) resBox.style.display = 'block';
+        if(countEl) countEl.textContent = '0';
+        if(hitRateEl) hitRateEl.textContent = '-'; if(kellyRateEl) kellyRateEl.textContent = '-';
+        if(meterEl) meterEl.style.width = '0%'; if(meterText) meterText.textContent = 'データなし';
+        if(recEl) {
+            recEl.innerHTML = '【データ不足】<br>類似条件の過去データがありません。まずは学習保存を続けてください。';
+            recEl.style.background = '#f1f5f9'; recEl.style.color = '#64748b';
+        }
+        if(btn){ btn.textContent = '現在のレース条件(グレード含)で傾向分析'; btn.disabled = false; }
+        
+        if(resBox) {
+            localStorage.setItem('kai_manshu_visible', 'true');
+            localStorage.setItem('kai_manshu_html', resBox.innerHTML);
+        }
+        return;
+    }
+
+    let lowPayCount = 0;   
+    let midPayCount = 0;   
+    let highPayCount = 0;  
+    let totalRaces = matchedRaces.length;
+
+    matchedRaces.forEach(race => {
+        const winnerComb = race.result.slice(0,3).join('-');
+        const winOddObj = race.odds.find(o => o.c === winnerComb);
+        
+        if (winOddObj) {
+            let winOdds = winOddObj.o;
+            
+            if (winOdds >= 100.0) {
+                highPayCount++;
+            } else {
+                let sortedOdds = [...race.odds].sort((a,b) => a.o - b.o);
+                let winRank = sortedOdds.findIndex(o => o.c === winnerComb) + 1;
+                
+                let frontPackMaxRank = 1;
+                for (let i = 0; i < sortedOdds.length - 1; i++) {
+                    frontPackMaxRank = i + 1;
+                    if (frontPackMaxRank >= 5) break; 
+                    if (sortedOdds[i+1].o >= 30.0) break; 
+                    if (sortedOdds[i+1].o >= sortedOdds[i].o * 1.5) break; 
+                }
+
+                if (winRank > 0 && winRank <= frontPackMaxRank) {
+                    lowPayCount++; 
+                } else {
+                    midPayCount++; 
+                }
+            }
+        }
+    });
+
+    let lowRate = ((lowPayCount / totalRaces) * 100).toFixed(1);
+    let midRate = ((midPayCount / totalRaces) * 100).toFixed(1);
+    let highRate = ((highPayCount / totalRaces) * 100).toFixed(1);
+
+    if(resBox) resBox.style.display = 'block';
+    if(countEl) countEl.textContent = totalRaces;
+    if(modeEl) modeEl.textContent = `検索条件: ${searchResult.level}`;
+    
+    if(hitRateEl) hitRateEl.textContent = lowRate;
+    if(hitDetailEl) hitDetailEl.textContent = `主役決着/断層内 (${lowPayCount}/${totalRaces}回)`;
+    
+    if(kellyRateEl) kellyRateEl.textContent = midRate;
+    if(kellyDetailEl) kellyDetailEl.textContent = `伏兵台頭/断層越え (${midPayCount}/${totalRaces}回)`;
+
+    let chaosVal = (midPayCount + highPayCount) / totalRaces * 100;
+    if(meterEl) meterEl.style.width = `${chaosVal}%`;
+    
+    if(recEl && meterText) {
+        if (highRate >= 20) {
+            meterText.textContent = '危険信号 (カオス)';
+            recEl.innerHTML = '⚠️ 【見 (ケン) 推奨】<br>万車券(100倍以上)が頻発する危険な条件です。事故率が高いためスルーを推奨します。';
+            recEl.style.background = '#fee2e2'; recEl.style.color = '#991b1b';
+        } else if (midRate >= 40) {
+            meterText.textContent = '波乱傾向 (Kelly推奨)';
+            recEl.innerHTML = '🔥 【Kellyモード 推奨】<br>オッズの断層を越える中穴が出やすい条件です。回収率重視の青色枠が火を噴くチャンス！';
+            recEl.style.background = '#ffedd5'; recEl.style.color = '#9a3412';
+        } else {
+            meterText.textContent = '堅実傾向 (Hit推奨)';
+            recEl.innerHTML = '🛡️ 【Hitモード 推奨】<br>断層の内側（主役集団）で順当に決まる傾向が強いです。的中率重視で確実に積み上げましょう。';
+            recEl.style.background = '#dcfce7'; recEl.style.color = '#166534';
+        }
+    }
+
+    if(btn) { btn.textContent = '現在のレース条件(グレード含)で傾向分析'; btn.disabled = false; }
+
+    if(resBox) {
+        localStorage.setItem('kai_manshu_visible', 'true');
+        localStorage.setItem('kai_manshu_html', resBox.innerHTML);
+    }
+}
+
+// --- 保存機能 (学習データ蓄積) ---
+function saveLearn() {
+  if(!db || !unified || !unified.result.length) return;
+  if(isSimMode) { alert('バックテスト中は保存できません。OFFにしてから保存してください。'); return; }
+  
+  const btn = document.getElementById('btnSave');
+  btn.textContent = '保存中...'; btn.disabled = true;
+  
+  let now = new Date();
+  let tsStr = `${now.getFullYear()}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getDate().toString().padStart(2,'0')} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+  
+  let rec = { ...unified, saveTs: tsStr };
+  
+  let tx = db.transaction(STORE, 'readwrite');
+  tx.objectStore(STORE).add(rec);
+  tx.oncomplete = () => {
+    showToast('学習データを保存しました'); 
+    updateLearnUI(false).then(() => { 
+        btn.textContent = 'このレースを学習保存'; 
+        btn.disabled = false; 
+    });
+  };
+  tx.onerror = () => { alert('保存失敗'); btn.disabled = false; };
+}
+
+// --- UI更新 (学習データリスト) ---
+async function updateLearnUI(withAnalysis = true) {
+  if(!db) return;
+  let tx = db.transaction(STORE, 'readonly');
+  let store = tx.objectStore(STORE);
+  
+  let countReq = store.count();
+  let totalCount = await new Promise(r => { countReq.onsuccess = () => r(countReq.result); });
+  document.getElementById('learnCount').textContent = totalCount;
+
+  let items = [];
+  let cursorReq = store.openCursor(null, 'prev');
+  await new Promise(r => {
+      cursorReq.onsuccess = e => {
+          let cursor = e.target.result;
+          if (cursor && items.length < 20) {
+              items.push(cursor.value);
+              cursor.continue();
+          } else { r(); }
+      };
+  });
+
+  const sel = document.getElementById('selDel'); sel.innerHTML = '';
+  if(items.length > 0) { 
+      let last = items[0];
+      document.getElementById('lsTime').textContent = last.saveTs; 
+      document.getElementById('lsVenue').textContent = `${last.date} ${last.venue} ${last.race}R`; 
+  } else { 
+      document.getElementById('lsTime').textContent = '—'; document.getElementById('lsVenue').textContent = '—'; 
+  }
+  
+  items.forEach(r => { let op = document.createElement('option'); op.value = r.id; op.text = `${r.date} ${r.venue} ${r.race}R`; sel.add(op); });
+}
+
+// --- 自動保存・復元 (セッション管理) ---
+function forceSave() {
+  const s1 = document.getElementById('sec1').value;
+  const s2 = document.getElementById('sec2').value;
+  const s3 = document.getElementById('sec3').value;
+  if(s1) localStorage.setItem('kai_sec1', s1);
+  if(s2) localStorage.setItem('kai_sec2', s2);
+  if(s3) localStorage.setItem('kai_sec3', s3);
+}
+
+['sec1','sec2','sec3'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', (e) => {
+    localStorage.setItem('kai_' + id, e.target.value); 
+    clearPredictionState(); 
+    localStorage.removeItem('kai_manshu_visible');
+    localStorage.removeItem('kai_manshu_html');
+    const mRes = document.getElementById('manshuResult');
+    if(mRes) mRes.style.display = 'none';
+    const tRes = document.getElementById('tacticalResult');
+    if(tRes) tRes.style.display = 'none';
+
+    if(id==='sec1') data1 = parse1(e.target.value);
+    if(id==='sec2') data2 = parse2(e.target.value);
+    if(id==='sec3') data3 = parse3(e.target.value);
+    doUnify();
+  });
+  el.addEventListener('blur', forceSave);
+});
+
+
+window.addEventListener('visibilitychange', () => {
+  if (document.hidden) { forceSave(); } 
+  else { 
+      if(db) updateLearnUI(); 
+      restoreSession(); 
+  }
+});
+
+window.addEventListener('pagehide', forceSave); 
+window.addEventListener('beforeunload', forceSave);
+
+document.getElementById('parse1').onclick = () => { 
+    document.getElementById('sec1').value=''; localStorage.removeItem('kai_sec1'); data1=null; 
+    isSimMode = false; let bSim = document.getElementById('btnSimMode'); if(bSim) { bSim.className='btn-toggle off'; bSim.textContent='バックテスト: OFF'; }
+    localStorage.removeItem('kai_manshu_visible'); localStorage.removeItem('kai_manshu_html');
+    const mRes = document.getElementById('manshuResult');
+    if(mRes) mRes.style.display = 'none';
+    const tRes = document.getElementById('tacticalResult');
+    if(tRes) tRes.style.display = 'none';
+    doUnify(); clearPredictionState(); 
+};
+document.getElementById('parse2').onclick = () => { 
+    document.getElementById('sec2').value=''; localStorage.removeItem('kai_sec2'); data2=null; 
+    isSimMode = false; let bSim = document.getElementById('btnSimMode'); if(bSim) { bSim.className='btn-toggle off'; bSim.textContent='バックテスト: OFF'; }
+    localStorage.removeItem('kai_manshu_visible'); localStorage.removeItem('kai_manshu_html');
+    const mRes = document.getElementById('manshuResult');
+    if(mRes) mRes.style.display = 'none';
+    const tRes = document.getElementById('tacticalResult');
+    if(tRes) tRes.style.display = 'none';
+    doUnify(); clearPredictionState(); 
+};
+
+document.getElementById('parse3').onclick = () => { 
+    document.getElementById('sec3').value=''; localStorage.removeItem('kai_sec3'); data3=null; 
+    isSimMode = false; let bSim = document.getElementById('btnSimMode'); if(bSim) { bSim.className='btn-toggle off'; bSim.textContent='バックテスト: OFF'; }
+    localStorage.removeItem('kai_manshu_visible'); localStorage.removeItem('kai_manshu_html');
+    const mRes = document.getElementById('manshuResult');
+    if(mRes) mRes.style.display = 'none';
+    const tRes = document.getElementById('tacticalResult');
+    if(tRes) tRes.style.display = 'none';
+    doUnify(); clearPredictionState(); 
+};
+
+// セッション復元
+async function restoreSession() {
+  const saved1 = localStorage.getItem('kai_sec1');
+  const saved2 = localStorage.getItem('kai_sec2');
+  const saved3 = localStorage.getItem('kai_sec3');
+  let hasData = false;
+
+  if(saved1) { document.getElementById('sec1').value = saved1; data1 = parse1(saved1); hasData=true; }
+  if(saved2) { document.getElementById('sec2').value = saved2; data2 = parse2(saved2); hasData=true; }
+  if(saved3) { document.getElementById('sec3').value = saved3; data3 = parse3(saved3); hasData=true; }
+  
+  
+  if(hasData) { await doUnify(); } 
+  
+  // 予想買い目の復元
+  const savedPred = localStorage.getItem('kai_pred_html');
+  const savedMode = localStorage.getItem('kai_pred_mode');
+  const savedTrustHtml = localStorage.getItem('kai_trust_html');
+  const savedTrustClass = localStorage.getItem('kai_trust_class');
+  
+  if (savedPred && savedMode) {
+      document.getElementById('predOut').innerHTML = savedPred;
+      if(savedMode === 'kelly') {
+          document.getElementById('btnKelly').classList.add('active-mode');
+          document.getElementById('btnHit').classList.remove('active-mode');
+          
+      } else {
+          document.getElementById('btnHit').classList.add('active-mode');
+          document.getElementById('btnKelly').classList.remove('active-mode');
+      }
+      document.getElementById('btnKelly').disabled = false;
+      document.getElementById('btnHit').disabled = false;
+  }
+
+  // アナライザー（配当傾向）の復元
+  const mVis = localStorage.getItem('kai_manshu_visible');
+  if (mVis === 'true') {
+      const mHtml = localStorage.getItem('kai_manshu_html');
+      if (mHtml) {
+          const resBox = document.getElementById('manshuResult');
+          if(resBox) {
+            resBox.innerHTML = mHtml;
+            resBox.style.display = 'block';
+          }
+      }
+  }
+}
+
+// --- イベントリスナー登録 (起動スイッチ) ---
+document.getElementById('btnSimMode').onclick = (e) => {
+    isSimMode = !isSimMode;
+    const btn = e.target;
+    if(isSimMode) {
+        btn.className = 'btn-toggle on';
+        btn.textContent = 'バックテスト: ON';
+    } else {
+        btn.className = 'btn-toggle off';
+        btn.textContent = 'バックテスト: OFF';
+    }
+    doUnify(); 
+    
+    const activeMode = localStorage.getItem('kai_pred_mode');
+    const predBox = document.getElementById('predOut');
+    if (activeMode && predBox.innerHTML.trim() !== '') {
+        predict(activeMode); 
+    } else {
+        clearPredictionState(); 
+    }
+    
+    // Tactical Command(Card ④)が開いていれば再診断
+    const tacBox = document.getElementById('tacticalResult');
+    if (tacBox && tacBox.style.display === 'block') {
+        runTacticalCommand();
+    }
+};
+
+const btnManshu = document.getElementById('btnManshu');
+if(btnManshu) btnManshu.onclick = analyzeManshu; 
+
+const btnTactical = document.getElementById('btnTactical');
+if(btnTactical) btnTactical.onclick = runTacticalCommand;
+
+document.getElementById('btnSave').onclick = saveLearn;
+document.getElementById('btnKelly').onclick = () => predict('kelly');
+document.getElementById('btnHit').onclick = () => predict('hit');
+
+document.getElementById('btnDelOne').onclick = () => { if(!db) return; let id=+document.getElementById('selDel').value; if(id){let tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=()=>{updateLearnUI();};} };
+document.getElementById('btnDelAll').onclick = () => { if(!db) return; if(confirm('全学習データを削除しますか？')){let tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=()=>{updateLearnUI();};} };
+document.getElementById('btnExport').onclick = () => { if(!db) return; let tx = db.transaction(STORE, 'readonly'); let req = tx.objectStore(STORE).getAll(); req.onsuccess = () => { let blob = new Blob([JSON.stringify(req.result)], {type: "application/json"}); let url = URL.createObjectURL(blob); let a = document.createElement('a'); a.href=url; a.download='kai_learning_data.json'; a.click(); showToast('エクスポート完了'); }; };
+document.getElementById('fileImp').addEventListener('change', (e) => { if(!db) return; const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => { try { const data = JSON.parse(r.result); if(Array.isArray(data)) { let tx = db.transaction(STORE, 'readwrite'); let count = 0; data.forEach(item => { delete item.id; tx.objectStore(STORE).add(item); count++; }); tx.oncomplete = () => { showToast(`${count}件の学習データをロードしました`); updateLearnUI(); }; } } catch(err) { alert('読込エラー: ' + err); } }; r.readAsText(f); });
+
+// アプリ起動
+initDB();
+restoreSession(); 
+</script>
+</body>
+</html>
